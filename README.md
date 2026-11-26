@@ -44,7 +44,7 @@ The marketplace entry points use the repository root as their source (`"./"`):
 | Antigravity | Root `plugin.json` |
 | Claude Code | `.claude-plugin/marketplace.json` + `.claude-plugin/plugin.json` |
 | Codex core-plugins | Reuses `.claude-plugin/marketplace.json`; root `.codex-plugin/plugin.json` |
-| GitHub Copilot CLI | Reuses `.claude-plugin/plugin.json` |
+| GitHub Copilot CLI | Reuses `.claude-plugin/marketplace.json` and loads `.plugin/plugin.json` |
 | Cursor | `.cursor-plugin/marketplace.json` + `.cursor-plugin/plugin.json` |
 
 There is no `plugins/` component mirror and no `.agents/plugins/marketplace.json`. Codex core-plugins recognizes `.claude-plugin/marketplace.json` and resolves `"source": "./"` to the repository root. The root Codex manifest declares `./agents/` and `./skills/`; current Codex core-plugins consumes the skills component, while custom Codex subagent profiles are installed by the native adapter.
@@ -58,7 +58,12 @@ python .\scripts\install_adapter.py --adapter codex --target ..\my-project
 
 **Claude Code:** Add `https://github.com/hd159/ai-agent` as a marketplace. Its catalog uses `"source": "./"` and the plugin manifest resolves the root `agents/` and `skills/` directories.
 
-**Copilot CLI:** Uses the Claude-format root plugin metadata and the same canonical agent/skill sources; no separate component bundle is required.
+**Copilot CLI:** Register the marketplace and install the plugin. It loads seven native custom agents and the shared skills. For repository instructions, VS Code, or GitHub.com custom agents in another project, see the [Copilot adapter](docs/adapters/copilot/README.md).
+
+```bash
+copilot plugin marketplace add hd159/ai-agent
+copilot plugin install ai-agent-ecosystem@ai-agent-ecosystem
+```
 
 **Cursor:** Import `https://github.com/hd159/ai-agent` as a Team Marketplace from Dashboard → Plugins → Team Marketplaces → Add Marketplace → Import from Repo. The catalog uses `"source": "./"` and resolves root agents, skills, and rules. Team Marketplace requires Cursor Teams or Enterprise.
 

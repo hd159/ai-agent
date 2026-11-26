@@ -213,6 +213,18 @@ def _render_agent(adapter: str, name: str, description: str, body: str) -> str:
     )
 
 
+def write_agent_profiles(root: Path, adapter: str, destination: Path) -> list[str]:
+    layout = LAYOUTS[adapter]
+    agent_dir = destination / layout["agents"]
+    agent_dir.mkdir(parents=True, exist_ok=True)
+    names = []
+    for name, description, body, _source in _agent_sources(root):
+        target = agent_dir / f"{name}{layout['extension']}"
+        target.write_text(_render_agent(adapter, name, description, body), encoding="utf-8", newline="\n")
+        names.append(name)
+    return names
+
+
 def build_adapter(root: Path, adapter: str, destination: Path) -> dict:
     if adapter not in ADAPTERS:
         raise ValueError(f"Unsupported adapter '{adapter}'. Choose from: {', '.join(ADAPTERS)}")
@@ -241,12 +253,7 @@ def build_adapter(root: Path, adapter: str, destination: Path) -> dict:
     instructions_path.parent.mkdir(parents=True, exist_ok=True)
     instructions_path.write_text(_common_instructions(root, adapter), encoding="utf-8", newline="\n")
 
-    agents = _agent_sources(root)
-    agent_dir = destination / layout["agents"]
-    agent_dir.mkdir(parents=True, exist_ok=True)
-    for name, description, body, _source in agents:
-        target = agent_dir / f"{name}{layout['extension']}"
-        target.write_text(_render_agent(adapter, name, description, body), encoding="utf-8", newline="\n")
+    agents = write_agent_profiles(root, adapter, destination)
 
     skills = _skill_sources(root)
     skill_dir = destination / layout["skills"]
@@ -263,7 +270,7 @@ def build_adapter(root: Path, adapter: str, destination: Path) -> dict:
         "instructions_file": layout["instructions"],
         "agent_directory": layout["agents"],
         "skill_directory": layout["skills"],
-        "agents": [item[0] for item in agents],
+        "agents": agents,
         "skills": [path.parent.name for path in skills],
         "tool_policy": "Runtime-native tools and host permissions are not granted by generated profiles.",
     }

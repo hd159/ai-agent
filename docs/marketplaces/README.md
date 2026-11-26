@@ -1,6 +1,6 @@
 # One Root Bundle, Multiple Native Marketplaces
 
-AI Agent Ecosystem uses one canonical generated bundle at the repository root. Antigravity, Claude Code, Codex core-plugins, GitHub Copilot CLI, and Cursor resolve their supported components from the same `agents/`, `skills/`, and `rules/` directories. There is no nested `plugins/` package and no duplicate component tree.
+AI Agent Ecosystem uses one canonical generated bundle at the repository root. Copilot CLI uses native profiles under `.github/agents/` and shares root `skills/` with the other runtimes. Each profile is generated from the same module source.
 
 ## Canonical repository layout
 
@@ -13,8 +13,10 @@ ai-agent/
 │   ├── AGENTS.md                       # shared constitution
 │   └── ai-agent-constitution.mdc       # Cursor-native always-on rule
 ├── .claude-plugin/
-│   ├── plugin.json                     # Claude Code + Copilot CLI
-│   └── marketplace.json                # also discovered by Codex core-plugins
+│   ├── plugin.json                     # Claude Code
+│   └── marketplace.json                # also used by Codex and Copilot CLI
+├── .plugin/plugin.json                 # Copilot CLI manifest
+├── .github/agents/                      # native Copilot profiles
 ├── .codex-plugin/
 │   └── plugin.json                     # Codex root plugin manifest
 ├── .cursor-plugin/
@@ -34,12 +36,12 @@ The hidden metadata directories contain manifests only. All component paths are 
 | Antigravity | Root plugin discovery | `plugin.json` | Repository root |
 | Claude Code | `.claude-plugin/marketplace.json` | `.claude-plugin/plugin.json` | `./` |
 | Codex core-plugins | `.claude-plugin/marketplace.json` | `.codex-plugin/plugin.json` | `./` |
-| GitHub Copilot CLI | Claude-format plugin metadata | `.claude-plugin/plugin.json` | Repository root |
+| GitHub Copilot CLI | `.claude-plugin/marketplace.json` | `.plugin/plugin.json` | `./` |
 | Cursor | `.cursor-plugin/marketplace.json` | `.cursor-plugin/plugin.json` | `./` |
 
 ### Claude Code and GitHub Copilot CLI
 
-The Claude-format plugin manifest points to root `./agents/` and `./skills/`. The marketplace entry uses `"source": "./"`.
+Both clients use the Claude-format marketplace entry with `"source": "./"`. Claude Code loads root `./agents/` and `./skills/`. Copilot CLI gives `.plugin/plugin.json` precedence over the root Antigravity manifest and loads `./.github/agents/` and `./skills/`. [GitHub Copilot CLI manifest discovery](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#file-locations)
 
 ### Codex core-plugins
 
@@ -91,6 +93,8 @@ The builder generates only:
 
 - `plugin.json`
 - `.codex-plugin/plugin.json`
+- `.plugin/plugin.json`
+- `.github/agents/`
 - `agents/`
 - `skills/`
 - `rules/AGENTS.md`
@@ -98,9 +102,9 @@ The builder generates only:
 
 The marketplace validator rejects:
 
-- Any `plugins/` directory or duplicated agent/skill/rule bundle.
+- A `plugins/` directory containing a second plugin bundle.
 - Any `.agents/` marketplace catalog.
-- Component directories inside `.claude-plugin/`, `.codex-plugin/`, or `.cursor-plugin/`.
+- Component directories inside `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, or `.plugin/`.
 - Marketplace sources that do not resolve to the repository root.
 - Root generated files that differ from canonical `modules/` sources.
 

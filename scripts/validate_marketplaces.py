@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from build_single_plugin import COPILOT_AGENT_DIR
+
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_COMPONENTS = {"agents": "./agents/", "skills": "./skills/", "rules": "./rules/"}
 
@@ -27,7 +29,7 @@ def validate(root: Path = ROOT) -> list[str]:
     version = catalog.get("version")
 
     # Claude Code, Codex core-plugins, and Copilot CLI share the Claude-format
-    # marketplace/catalog. Codex also reads the root .codex-plugin manifest.
+    # marketplace catalog. Codex and Copilot load their own plugin manifests.
     marketplaces = {
         "claude_code": (
             ".claude-plugin/plugin.json",
@@ -87,6 +89,17 @@ def validate(root: Path = ROOT) -> list[str]:
         if not (root / component).is_dir():
             errors.append(f"{codex_manifest_path}: root {component}/ directory is missing")
 
+    copilot_manifest_path = ".plugin/plugin.json"
+    copilot_manifest = load(copilot_manifest_path)
+    if copilot_manifest.get("name") != "ai-agent-ecosystem":
+        errors.append(f"{copilot_manifest_path}: name must be ai-agent-ecosystem")
+    if copilot_manifest.get("version") != version:
+        errors.append(f"{copilot_manifest_path}: version must match ecosystem.json ({version})")
+    if copilot_manifest.get("agents") != f"./{COPILOT_AGENT_DIR}/":
+        errors.append(f"{copilot_manifest_path}: agents must resolve to ./{COPILOT_AGENT_DIR}/")
+    if copilot_manifest.get("skills") != ROOT_COMPONENTS["skills"]:
+        errors.append(f"{copilot_manifest_path}: skills must resolve to ./skills/")
+
     # All hidden plugin directories contain manifests only. The Codex marketplace
     # intentionally reuses .claude-plugin/marketplace.json; no .agents catalog
     # or nested plugins/ copy is needed.
@@ -94,6 +107,7 @@ def validate(root: Path = ROOT) -> list[str]:
         ".claude-plugin": {"plugin.json", "marketplace.json"},
         ".cursor-plugin": {"plugin.json", "marketplace.json"},
         ".codex-plugin": {"plugin.json"},
+        ".plugin": {"plugin.json"},
     }
     for relative, expected_files in expected_metadata.items():
         directory = root / relative
@@ -115,6 +129,10 @@ def validate(root: Path = ROOT) -> list[str]:
     
     # Verify the root bundle is generated from canonical module sources.
     expected_agents = set(load("contracts/agent-tool-policy.json").get("agents", []))
+    copilot_agents = (root / COPILOT_AGENT_DIR).glob("*.agent.md")
+    if {path.name.removesuffix(".agent.md") for path in copilot_agents} != expected_agents:
+        errors.append(f"{COPILOT_AGENT_DIR}: Copilot profile inventory does not match agent-tool-policy.json")
+
     root_agent_files = sorted((root / "agents").glob("*.md"))
     if {path.stem for path in root_agent_files} != expected_agents:
         errors.append("root ./agents inventory does not match contracts/agent-tool-policy.json")

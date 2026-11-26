@@ -116,13 +116,13 @@
     },
     "copilot_cli": {
       "catalog": ".claude-plugin/marketplace.json",
-      "manifest": ".claude-plugin/plugin.json",
+      "manifest": ".plugin/plugin.json",
       "source": "./",
       "components": {
-        "agents": "./agents/",
+        "agents": "./.github/agents/",
         "skills": "./skills/"
       },
-      "metadata_directory_policy": "Reuse the Claude Code plugin metadata and root component bundle; no copied component directories."
+      "metadata_directory_policy": "Reuse the Claude Code catalog and root skills, with native Copilot profiles under .github/agents/."
     },
     "codex": {
       "catalog": ".claude-plugin/marketplace.json",

@@ -1,6 +1,16 @@
 # GitHub Copilot Adapter — v0.4.0
 
-The Copilot adapter generates repository instructions, custom agent profiles, and reusable Agent Skills for GitHub Copilot CLI, supported IDE agent modes, and GitHub.com custom-agent assignment.
+The Copilot adapter generates repository instructions, custom agent profiles, and reusable Agent Skills for GitHub Copilot CLI, supported IDE agent modes, and GitHub.com custom-agent assignment. This repository already includes its own repository instructions and native profiles.
+
+## Install the Copilot CLI plugin
+
+```bash
+copilot plugin marketplace add hd159/ai-agent
+copilot plugin install ai-agent-ecosystem@ai-agent-ecosystem
+copilot plugin list
+```
+
+Start a new Copilot CLI session and use `/agent` to find `team-orchestrator` or another specialist. To test a local checkout, register its absolute path in place of `hd159/ai-agent`. The plugin supplies agents and skills to the CLI. Use the project adapter below to add repository instructions and project-scoped agents and skills to another repository. [GitHub Copilot CLI plugin installation](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing)
 
 ## Generated layout
 

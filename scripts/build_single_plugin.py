@@ -8,10 +8,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from adapter_support import LAYOUTS, write_agent_profiles
+
 ROOT = Path(__file__).resolve().parents[1]
-# These are the only generated distributable components. Every runtime manifest
-# resolves the same agents/, skills/, and rules/ directories from repository root.
-GENERATED = ("plugin.json", ".codex-plugin", "agents", "skills", "rules")
+# Copilot uses native agent profiles and shares the root skills directory.
+COPILOT_AGENT_DIR = LAYOUTS["copilot"]["agents"]
+GENERATED = ("plugin.json", ".codex-plugin", ".plugin/plugin.json", COPILOT_AGENT_DIR, "agents", "skills", "rules")
 
 
 def build(destination: Path) -> list[str]:
@@ -135,11 +137,26 @@ def build(destination: Path) -> list[str]:
         encoding="utf-8"
     )
 
+    copilot_agents = write_agent_profiles(ROOT, "copilot", destination)
+    copilot_manifest = {
+        "name": "ai-agent-ecosystem",
+        "version": catalog["adapters"]["copilot"]["version"],
+        "description": "Specialist agents and reusable engineering skills for GitHub Copilot CLI.",
+        "repository": catalog["repository"],
+        "license": "MIT",
+        "agents": f"./{COPILOT_AGENT_DIR}/",
+        "skills": "./skills/",
+    }
+    manifest_path = destination / ".plugin/plugin.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(copilot_manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+
     return [
         f"agents={agent_count}",
         f"skills={skill_count}",
         f"rules={rule_count} source rule + ai-agent-constitution.mdc",
-        "Codex manifest=.codex-plugin/plugin.json (root paths; no component mirrors)"
+        "Codex manifest=.codex-plugin/plugin.json",
+        f"Copilot manifest=.plugin/plugin.json, profiles={len(copilot_agents)}",
     ]
 
 

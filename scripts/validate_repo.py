@@ -189,6 +189,8 @@ required = [
     ".cursor-plugin/plugin.json",
     ".cursor-plugin/marketplace.json",
     ".codex-plugin/plugin.json",
+    ".plugin/plugin.json",
+    ".github/copilot-instructions.md",
     "rules/ai-agent-constitution.mdc",
     "scripts/validate_marketplaces.py",
     "tests/test_marketplaces.py",

@@ -1,0 +1,9 @@
+{
+  "name": "ai-agent-ecosystem",
+  "version": "0.4.0",
+  "description": "Specialist agents and reusable engineering skills for GitHub Copilot CLI.",
+  "repository": "https://github.com/hd159/ai-agent",
+  "license": "MIT",
+  "agents": "./.github/agents/",
+  "skills": "./skills/"
+}

@@ -20,7 +20,7 @@ All marketplace catalogs resolve the canonical root bundle using `"source": "./"
 
 - Claude Code: `.claude-plugin/marketplace.json`
 - Codex core-plugins: reuses `.claude-plugin/marketplace.json` and root `.codex-plugin/plugin.json`
-- GitHub Copilot CLI: reuses `.claude-plugin/plugin.json`
+- GitHub Copilot CLI: reuses `.claude-plugin/marketplace.json` and loads `.plugin/plugin.json` with `.github/agents/` profiles and root skills
 - Cursor: `.cursor-plugin/marketplace.json`
 - Antigravity: root `plugin.json`
 
