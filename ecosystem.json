@@ -8,11 +8,11 @@
     "AI Agent Ecosystem 0.4.0 uses one GitHub repository as the canonical source and generates native adapters for Codex, GitHub Copilot, Claude Code, and Cursor.",
     "The Antigravity adapter remains backward-compatible at plugin version 0.3.2; root plugin.json is intentionally not bumped with the ecosystem release.",
     "Canonical agent role instructions remain in modules/*/agents/*.md; platform-specific runtime tool sections are stripped when generating non-Antigravity profiles.",
-    "All 19 reusable Agent Skills are copied into each adapter's native skill directory; Cursor uses .cursor/skills/ and source skill content remains canonical under modules/*/skills/.",
+    "Reusable Agent Skills are copied into each adapter's native skill directory. Source skill content remains canonical under modules/*/skills/.",
     "Project-local memory remains in the target project's .agent-ecosystem directory and is shared through existing JSON/Markdown contracts.",
     "Native adapters do not grant host permissions. Runtime tools, approval policies, sandboxing, MCP connectivity, and delegation must be verified in each runtime and surface.",
     "Installers preserve existing instruction content through managed blocks where the host format allows it; Cursor uses a dedicated exclusively managed MDC rule. Unmanaged conflicting files are never overwritten.",
-    "All runtime marketplace manifests resolve the same generated root agents/, skills/, and rules/ bundle. Codex uses .claude-plugin/marketplace.json with source './' and a root .codex-plugin/plugin.json; no .agents/plugins catalog or plugins/ component mirror is generated.",
+    "Marketplace manifests share root skills. Copilot CLI uses .plugin/plugin.json to load the role dispatch skill and delegates to built-in subagents. Copilot and Codex reuse .claude-plugin/marketplace.json with source './'. Codex uses .codex-plugin/plugin.json.",
     "Codex core-plugins currently consumes the skills path from .codex-plugin/plugin.json; the root agents path is declared for the shared ecosystem contract, while native Codex custom-agent profiles are installed by the Codex adapter."
   ],
   "modules": [
@@ -107,7 +107,7 @@
       "description": "Compose project teams from specialist agents, create dependency-aware task plans, coordinate handoffs, and maintain persistent project memory and session continuity.",
       "components": {
         "agents": 1,
-        "skills": 6,
+        "skills": 7,
         "rules": 0
       },
       "kind": "source-module"
@@ -160,16 +160,15 @@
       "status": "supported",
       "surfaces": [
         "GitHub Copilot CLI",
-        "VS Code agent mode",
-        "GitHub.com custom agent assignment (no subagent delegation)"
+        "Supported VS Code agent modes"
       ],
       "instructions_file": ".github/copilot-instructions.md",
-      "agent_directory": ".github/agents",
+      "agent_directory": null,
       "skill_directory": ".github/skills",
-      "agent_format": "Markdown YAML frontmatter and instructions",
+      "role_skill": "copilot-role-dispatch",
       "notes": [
-        "Subagent support is surface-dependent; GitHub.com custom-agent support does not imply subagent execution.",
-        "Agent profile tool restrictions are omitted so the runtime controls available tools."
+        "Send scoped role prompts to the native general-purpose subagent in Copilot CLI.",
+        "The active Copilot surface controls tool access, permissions, and delegation."
       ]
     },
     "claude-code": {

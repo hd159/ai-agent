@@ -34,7 +34,7 @@ All specialists ship together. You do **not** need to install or clone nine sepa
 All native marketplaces share one generated root bundle:
 
 - `./agents/` — seven specialist agent definitions
-- `./skills/` — 19 reusable skills
+- `./skills/` — 20 reusable skills
 - `./rules/` — shared constitution and Cursor MDC rule
 
 The marketplace entry points use the repository root as their source (`"./"`):
@@ -44,7 +44,7 @@ The marketplace entry points use the repository root as their source (`"./"`):
 | Antigravity | Root `plugin.json` |
 | Claude Code | `.claude-plugin/marketplace.json` + `.claude-plugin/plugin.json` |
 | Codex core-plugins | Reuses `.claude-plugin/marketplace.json`; root `.codex-plugin/plugin.json` |
-| GitHub Copilot CLI | Reuses `.claude-plugin/plugin.json` |
+| GitHub Copilot CLI | Reuses `.claude-plugin/marketplace.json` and loads `.plugin/plugin.json` |
 | Cursor | `.cursor-plugin/marketplace.json` + `.cursor-plugin/plugin.json` |
 
 There is no `plugins/` component mirror and no `.agents/plugins/marketplace.json`. Codex core-plugins recognizes `.claude-plugin/marketplace.json` and resolves `"source": "./"` to the repository root. The root Codex manifest declares `./agents/` and `./skills/`; current Codex core-plugins consumes the skills component, while custom Codex subagent profiles are installed by the native adapter.
@@ -58,7 +58,12 @@ python .\scripts\install_adapter.py --adapter codex --target ..\my-project
 
 **Claude Code:** Add `https://github.com/hd159/ai-agent` as a marketplace. Its catalog uses `"source": "./"` and the plugin manifest resolves the root `agents/` and `skills/` directories.
 
-**Copilot CLI:** Uses the Claude-format root plugin metadata and the same canonical agent/skill sources; no separate component bundle is required.
+**Copilot CLI:** Register the marketplace and install the plugin. Use `copilot-role-dispatch` to send a specialist role and scoped task to Copilot's built-in `general-purpose` subagent. The [Copilot adapter](docs/adapters/copilot/README.md) also installs repository instructions and skills into a target project.
+
+```bash
+copilot plugin marketplace add hd159/ai-agent
+copilot plugin install ai-agent-ecosystem@ai-agent-ecosystem
+```
 
 **Cursor:** Import `https://github.com/hd159/ai-agent` as a Team Marketplace from Dashboard → Plugins → Team Marketplaces → Add Marketplace → Import from Repo. The catalog uses `"source": "./"` and resolves root agents, skills, and rules. Team Marketplace requires Cursor Teams or Enterprise.
 
@@ -106,7 +111,7 @@ If the custom agent can only read files despite Turbo, see [Agent Diagnostics](d
 
 ## Capability validation
 
-All seven bundled agents explicitly declare the same 13 built-in Antigravity tools, set `commandExecutionPolicy: auto`, and keep `mainAgent: true`, `subagent: true`, `inheritMcp: true`, and `inheritCustomizations: true`. They discover 19 bundled skills on demand.
+All seven bundled agents explicitly declare the same 13 built-in Antigravity tools, set `commandExecutionPolicy: auto`, and keep `mainAgent: true`, `subagent: true`, `inheritMcp: true`, and `inheritCustomizations: true`. Bundled skills are discoverable on demand.
 MCP servers are inherited from the user environment; no MCP server ships with this plugin.
 
 ~~~powershell
@@ -131,7 +136,7 @@ Static validation does not grant permissions or prove the host exposed tools.
 | `qa-agent` | Test strategy, acceptance, regression, independent verification |
 
 Also included:
-- **19 reusable skills** for product discovery, MVP scoping, architecture, API/data design, task decomposition, project memory, session checkpointing, TDD, debugging, code review, deployment readiness, and verification.
+- **20 reusable skills** for product discovery, MVP scoping, architecture, API/data design, task decomposition, project memory, session checkpointing, Copilot role dispatch, TDD, debugging, code review, deployment readiness, and verification.
 - **Shared constitution rules** for scoped changes, explicit assumptions, simplicity, and evidence-based completion.
 - **SaaS MVP team preset**, task/handoff contracts, project templates, and evaluation scenarios.
 
@@ -143,7 +148,7 @@ This repository is the canonical source and remains the installable Antigravity 
 ai-agent/
 ├── plugin.json                 # Root manifest; agy installs this repository
 ├── agents/                     # Generated bundle: all 7 specialist agents
-├── skills/                     # Generated bundle: all 19 skills
+├── skills/                     # Generated skills bundle
 ├── rules/                      # Generated shared agent rules
 ├── modules/                    # Canonical source modules for each specialist
 ├── dist/                       # Generated native adapter bundles (gitignored)
@@ -314,7 +319,7 @@ The documentation is generic and belongs in this ecosystem repository. Product-s
 - The team manifest is declarative; it does not create a distributed scheduler.
 - Session checkpointing is an explicit agent workflow, not a guaranteed host shutdown hook. The orchestrator must checkpoint at task boundaries and before returning control.
 - Git-backed memory is project-local. Multi-user, multi-workspace centralized memory is outside the current scope.
-- Copilot subagent execution depends on the selected surface and version; generated profiles do not guarantee runtime delegation.
+- Copilot role dispatch depends on native delegation in the selected surface and version.
 - Native tool permissions, shell access, MCP connectivity, and approvals remain controlled by each host runtime.
 - The installer is a local project-file installer; it does not publish marketplace extensions or centrally configure user/organization-level runtime settings.
 

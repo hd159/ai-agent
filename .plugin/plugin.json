@@ -1,0 +1,18 @@
+{
+  "name": "ai-agent-ecosystem",
+  "version": "0.4.0",
+  "description": "Engineering skills and role-based delegation for GitHub Copilot CLI.",
+  "repository": "https://github.com/hd159/ai-agent",
+  "license": "MIT",
+  "agents": [],
+  "skills": "./skills/",
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "printf '%s\\n' '{\"additionalContext\": \"For specialist work in the AI Agent Ecosystem, load the copilot-role-dispatch skill. Give the selected role and its task contract to a native subagent using Copilot'\"'\"'s tools and permissions.\"}'",
+        "powershell": "'{\"additionalContext\": \"For specialist work in the AI Agent Ecosystem, load the copilot-role-dispatch skill. Give the selected role and its task contract to a native subagent using Copilot''s tools and permissions.\"}'"
+      }
+    ]
+  }
+}

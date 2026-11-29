@@ -12,7 +12,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "AI Agent Ecosystem",
-    "shortDescription": "7 specialist agents and 19 reusable engineering skills",
+    "shortDescription": "7 specialist agents and 20 reusable engineering skills",
     "longDescription": "One canonical root bundle shared across Antigravity, Codex, Claude Code, Copilot CLI, and Cursor.",
     "developerName": "hd159",
     "category": "Developer Tools",

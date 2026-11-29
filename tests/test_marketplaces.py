@@ -18,22 +18,22 @@ class RootSharedMarketplaceTests(unittest.TestCase):
     def test_all_marketplace_manifests_validate(self):
         self.assertEqual(validate_marketplaces(ROOT), [])
 
-    def test_root_bundle_has_seven_agents_nineteen_skills_and_shared_rules(self):
+    def test_root_bundle_has_seven_agents_twenty_skills_and_shared_rules(self):
         self.assertEqual(len(list((ROOT / "agents").glob("*.md"))), 7)
-        self.assertEqual(len(list((ROOT / "skills").glob("*/SKILL.md"))), 19)
+        self.assertEqual(len(list((ROOT / "skills").glob("*/SKILL.md"))), 20)
         self.assertTrue((ROOT / "rules/AGENTS.md").is_file())
         self.assertTrue((ROOT / "rules/ai-agent-constitution.mdc").is_file())
 
-    def test_builder_generates_only_one_agents_and_skills_directory_at_root(self):
+    def test_builder_preserves_shared_agents_and_bootstraps_copilot_role_dispatch(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             build_root_bundle(output)
 
             self.assertEqual(len(list((output / "agents").glob("*.md"))), 7)
-            self.assertEqual(len(list((output / "skills").glob("*/SKILL.md"))), 19)
+            self.assertEqual(len(list((output / "skills").glob("*/SKILL.md"))), 20)
             self.assertEqual(
-                [path.relative_to(output) for path in output.rglob("agents") if path.is_dir()],
-                [Path("agents")],
+                {path.relative_to(output) for path in output.rglob("agents") if path.is_dir()},
+                {Path("agents")},
             )
             self.assertEqual(
                 [path.relative_to(output) for path in output.rglob("skills") if path.is_dir()],
@@ -49,17 +49,27 @@ class RootSharedMarketplaceTests(unittest.TestCase):
             self.assertEqual(codex_manifest["agents"], "./agents/")
             self.assertEqual(codex_manifest["skills"], "./skills/")
 
+            copilot_manifest = json.loads((output / ".plugin/plugin.json").read_text(encoding="utf-8"))
+            self.assertEqual(copilot_manifest["name"], "ai-agent-ecosystem")
+            self.assertEqual(copilot_manifest["agents"], [])
+            self.assertEqual(copilot_manifest["skills"], "./skills/")
+            hook = copilot_manifest["hooks"]["sessionStart"][0]
+            for shell in ("bash", "powershell"):
+                self.assertIn("copilot-role-dispatch", hook[shell])
+            self.assertTrue((output / "skills/copilot-role-dispatch/references/roles.md").is_file())
+
     def test_no_codex_or_marketplace_component_mirror_exists(self):
         self.assertFalse((ROOT / "plugins").exists())
         self.assertFalse((ROOT / ".agents").exists())
         self.assertFalse((ROOT / "plugins/ai-agent/skills").exists())
         self.assertFalse((ROOT / "plugins/ai-agent/.codex-plugin").exists())
 
-    def test_claude_cursor_and_codex_metadata_directories_are_manifest_only(self):
+    def test_plugin_metadata_directories_are_manifest_only(self):
         expected = {
             ".claude-plugin": {"plugin.json", "marketplace.json"},
             ".cursor-plugin": {"plugin.json", "marketplace.json"},
             ".codex-plugin": {"plugin.json"},
+            ".plugin": {"plugin.json"},
         }
         for relative, expected_files in expected.items():
             directory = ROOT / relative
@@ -69,7 +79,7 @@ class RootSharedMarketplaceTests(unittest.TestCase):
             )
             self.assertFalse(any(path.is_dir() for path in directory.iterdir()))
 
-    def test_claude_copilot_and_codex_manifests_resolve_from_root(self):
+    def test_claude_and_codex_manifests_resolve_from_root(self):
         claude = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(claude["agents"], "./agents/")
         self.assertEqual(claude["skills"], "./skills/")

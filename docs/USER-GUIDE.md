@@ -220,7 +220,7 @@ inheritCustomizations: true
 
 Do not remove the `tools` list or change the execution policy to an implicit default. Live Antigravity runtime testing confirmed that omitting `tools` while `subagent: true` is present exposes only a six-tool read-only baseline. Explicitly declaring the 13 tools and `commandExecutionPolicy: auto` unlocks the tested full execution and native delegation behavior.
 
-This is specific to the Antigravity adapter. Codex, Copilot, and Claude Code adapters intentionally use each host's native agent profile format and do not copy Antigravity tool names or policies.
+This policy applies to Antigravity. Codex and Claude Code use native profiles. Copilot uses role prompts for its built-in subagents and follows the active Copilot tool policy.
 
 The agent role defines responsibility and task ownership, **not which tools the host exposes**. The manifest describes tool exposure; it does not authorize an operation or guarantee that it succeeds.
 

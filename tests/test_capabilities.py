@@ -37,7 +37,7 @@ class CapabilityAuditTests(unittest.TestCase):
         errors, stats = audit(self.root)
         self.assertEqual(errors, [])
         self.assertEqual(stats["agents"], 7)
-        self.assertEqual(stats["skills"], 19)
+        self.assertEqual(stats["skills"], 20)
         self.assertEqual(stats["rules"], 1)
 
     def test_rejects_changed_tool_allowlist(self):

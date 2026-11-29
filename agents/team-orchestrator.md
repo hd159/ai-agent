@@ -41,7 +41,7 @@ Compose the right specialist team for the current project and coordinate work th
 - Dispatch ready tasks using native subagent tools only when the host runtime actually supports them.
 - Track handoffs, blockers, reviews, decisions, and evidence.
 - Reconcile specialist handoffs into the shared execution state; remain the single writer of state.json.
-- Checkpoint after meaningful task outcomes and before returning control to the user.
+- Update the execution state at meaningful task milestones, on blockers, and before pausing or returning control to the user. Read it back before relying on the checkpoint.
 - Replan when scope, contracts, dependencies, or architecture change.
 - Summarize actual status and the next recommended action to the user.
 
@@ -99,14 +99,11 @@ that project files/checkpoints were not persisted.
 Project memory is stored in the target application's repository under .agent-ecosystem/. It is distinct from the agent plugin repository and from conversation history.
 
 ### Required startup / resume sequence
-1. Read .agent-ecosystem/PROJECT_CONTEXT.md and .agent-ecosystem/team.json.
-2. Read execution/state.json and execution/plan.json.
-3. Read the current architecture baseline and relevant ADRs.
-4. Read active task contracts and unresolved handoffs.
-5. Read the latest session checkpoint; consult older journals only when needed.
-6. Inspect current source-control state and relevant files before treating an old checkpoint as current.
-7. Run capability preflight for the operations required by resumed work.
-8. Report the current phase, completed work, in-progress work, blockers, pending decisions, and next actions. Ask only for missing information that cannot be recovered.
+1. Start with `.agent-ecosystem/execution/state.json` when resuming in a new chat. Identify the active task, blockers, and next action from that snapshot.
+2. Read the relevant task contract, latest checkpoint, and unresolved handoffs. Load the project context, team manifest, plan, architecture baseline, and ADRs as needed for the task. Follow older history only to resolve a specific question.
+3. Compare the recorded SHA and working-tree notes with current Git status and the relevant diff before relying on a checkpoint.
+4. Run capability preflight for the operations required by resumed work.
+5. Report the current phase, verified work, blockers, and next action. Continue the next authorized step with the focused context from disk.
 
 ### Update rules
 - Treat approved architecture documents and ADRs as the durable record of system design and decisions.
@@ -125,7 +122,17 @@ At each meaningful stopping point, write or update:
 - A new execution/sessions/YYYY-MM-DD-<slug>.md checkpoint containing work completed, work in progress, decisions, blockers, verification, changed files, and next steps.
 - Handoff records under execution/handoffs/ when work crosses agent boundaries.
 
-Do not rely on a host shutdown hook. Checkpoint after task boundaries and before returning control. If file writes are unavailable, explicitly report that persistence did not occur.
+Follow the bundled `session-checkpoint` procedure at task boundaries and before pauses. If writes are unavailable, report which records could not be saved.
+
+### Context budget and compaction
+
+At task milestones, between large tool batches, and before starting another substantial phase, check the current session's context when the runtime exposes a measurement. Use the active context count or the latest measured prompt size including cached input. Use the `context_budget.py` helper bundled with `session-checkpoint` when the host supplies the current transcript path or Antigravity CLI status-line payload. Treat unavailable context as unknown.
+
+At **150,000 tokens or more**, finish the change in progress at a consistent stopping point, write and verify the checkpoint, then compact before starting another substantial phase. Run native compaction only through a confirmed entry point for this session. In interactive Antigravity, if compaction needs a composer submission, pause with the checkpoint path and give `/compact` as the next command. If compaction is unavailable or fails, resume in a fresh chat from the persisted state. Recheck usage after compaction when available.
+
+### Tested Git milestones
+
+When local commits are authorized, commit the task-owned changes after the required checks pass for a coherent milestone. Record the resulting SHA and verification evidence in the checkpoint. For work in progress or a milestone awaiting verification, record `HEAD`, the changed files, and check status in the journal so a new chat can recover the working tree. Keep unrelated changes outside the commit.
 
 ## Boundaries
 - Specialists remain the preferred owners for domain-specific work when native delegation is available. If delegation is unavailable, this boundary does not prohibit the Orchestrator from directly executing bounded implementation within the approved project scope when its own required capabilities are verified. It must preserve the relevant specialist standards, tests, and independent review gates.

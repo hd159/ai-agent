@@ -3,7 +3,8 @@
 ## Unreleased — Root-only marketplaces and stronger design governance
 
 - Remove the Codex-only `plugins/ai-agent/` package and `.agents/plugins/marketplace.json`; Codex core-plugins reuses `.claude-plugin/marketplace.json` with root source `"./"`.
-- Generate root `.codex-plugin/plugin.json` alongside the root Antigravity, Claude Code, Copilot CLI, and Cursor manifests; all component paths point to root `agents/`, `skills/`, and `rules/`.
+- Generate root `.codex-plugin/plugin.json` alongside the Antigravity, Claude Code, and Cursor manifests.
+- Add a Copilot CLI manifest and native custom agents under `.github/agents/`. The plugin reuses the root skills and Claude-format marketplace catalog.
 - Update the single bundle builder, marketplace/repository validators, platform contract, tests, and installation documentation to reject component mirrors.
 - Add discovery hard gates, sub-project decomposition checks, one-question-per-message interviewing, and 2–3 approach trade-off recommendations.
 - Add the 3-Gate ADR Filter (Reversibility, Surprise, Trade-off), inline ubiquitous-language capture, and fresh-context subagent delegation requirements.

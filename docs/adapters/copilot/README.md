@@ -1,26 +1,31 @@
 # GitHub Copilot Adapter — v0.4.0
 
-The Copilot adapter generates repository instructions, custom agent profiles, and reusable Agent Skills for GitHub Copilot CLI, supported IDE agent modes, and GitHub.com custom-agent assignment.
+The Copilot adapter installs repository instructions and skills for GitHub Copilot CLI and supported IDE agent modes. The role dispatch skill supplies seven specialist prompts for Copilot's native workers.
+
+## Install the Copilot CLI plugin
+
+```bash
+copilot plugin marketplace add hd159/ai-agent
+copilot plugin install ai-agent-ecosystem@ai-agent-ecosystem
+copilot plugin list
+```
+
+Start a new Copilot CLI session and ask for a bounded specialist task, for example “Use `copilot-role-dispatch` to have QA verify these acceptance checks.” The session-start hook introduces the skill. It provides the role and task scope to Copilot's built-in `general-purpose` subagent, which uses the active host tool permissions and receives repository instructions. [GitHub Copilot CLI subagents](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents)
 
 ## Generated layout
 
 ~~~text
 .github/
   copilot-instructions.md
-  agents/
-    architecture-agent.agent.md
-    backend-agent.agent.md
-    frontend-agent.agent.md
-    infrastructure-agent.agent.md
-    qa-agent.agent.md
-    team-orchestrator.agent.md
-    uiux-design-agent.agent.md
   skills/
+    copilot-role-dispatch/
+      SKILL.md
+      references/roles.md
     <skill-name>/
       SKILL.md
 ~~~
 
-The agent profiles use native Markdown frontmatter with name, description, and include-custom-instructions: true so Copilot subagents receive repository custom instructions. Tool restrictions are intentionally omitted: the active Copilot surface controls which tools are available. Skills use .github/skills, GitHub Copilot's native project-level location. This keeps adapter-owned files isolated when multiple runtimes are installed in one project.
+Skills use `.github/skills`, Copilot's native project-level location. The project adapter includes the shared constitution and the role dispatch instruction in its managed block.
 
 ## Install into a project
 
@@ -31,7 +36,7 @@ python .\scripts\install_adapter.py --adapter copilot --target ..\my-project --d
 python .\scripts\install_adapter.py --adapter copilot --target ..\my-project
 ~~~
 
-The installer merges ecosystem instructions into .github/copilot-instructions.md inside explicit managed markers. It preserves existing content, does not overwrite unmanaged conflicting agent or skill files, and records ownership in .agent-ecosystem/adapters/copilot.json.
+The installer merges ecosystem instructions into `.github/copilot-instructions.md` using managed markers. Updating a previous installation removes the generated profiles registered to this adapter. User-owned profiles and instructions are preserved. The registry lives at `.agent-ecosystem/adapters/copilot.json`.
 
 Update by running the install command again. Uninstall only ecosystem-managed files and the managed instruction block with:
 
@@ -41,11 +46,11 @@ python .\scripts\install_adapter.py --adapter copilot --target ..\my-project --u
 
 ## Surface compatibility
 
-Custom agents and Agent Skills are available on supported Copilot surfaces, but feature parity is not universal. The current GitHub feature matrix distinguishes VS Code and Copilot CLI from GitHub.com: GitHub.com supports custom agents and skills but does not list subagent execution. On GitHub.com, use the profile as the selected custom agent; do not expect it to orchestrate native subagents. The generated profile is therefore not proof that delegation is available. Verify the exact IDE/CLI surface, version, organization policy, and runtime permissions before dispatch.
+Verify native delegation in the active Copilot surface. Where delegation is unavailable, the skill describes when the primary agent can perform the scoped work directly. Tool access and approvals follow the host policy.
 
 ## Runtime verification
 
-Start a new Copilot CLI or supported IDE agent session. Confirm repository instructions, custom agents, and skills are discovered. Run capability-smoke-test where available. Verify read, write, shell, MCP, and subagent operations independently. Never infer tool availability from the profile file.
+Start a new Copilot CLI or supported IDE agent session. Confirm the dispatch skill loads and the native worker receives the repository instructions. Verify the actual operations required by the task and record their results.
 
 ## Native references
 
