@@ -1,38 +1,41 @@
 # Native Runtime Adapters
 
-AI Agent Ecosystem 0.4.0 has one canonical source repository, one generated root bundle, and native adapters for multiple coding-agent runtimes.
+Project adapters put the ecosystem's native configuration in an application repository. For plugin installation, see the [installation quickstart](../../README.md#installation).
 
 | Adapter | Native instructions | Native specialist agents | Native skills |
 |---|---|---|---|
-| Antigravity 0.3.2 | Plugin rules | Plugin agents | Plugin skills |
-| Codex local clients 0.4.0 | AGENTS.md | .codex/agents/*.toml | .agents/skills |
-| GitHub Copilot 0.4.0 | .github/copilot-instructions.md | Built-in subagents with role prompts | .github/skills |
-| Claude Code 0.4.0 | CLAUDE.md | .claude/agents/*.md | .claude/skills |
-| Cursor 0.4.0 | .cursor/rules/ai-agent-ecosystem.mdc | .cursor/agents/*.md | .cursor/skills |
+| [Antigravity](antigravity/README.md) | Plugin rules | Plugin agents | Plugin skills |
+| [`codex`](codex/README.md) | `AGENTS.md` | `.codex/agents/*.toml` | `.agents/skills/` |
+| [`copilot`](copilot/README.md) | `.github/copilot-instructions.md` | Built-in subagents with role prompts | `.github/skills/` |
+| [`claude-code`](claude-code/README.md) | `CLAUDE.md` | `.claude/agents/*.md` | `.claude/skills/` |
+| [`cursor`](cursor/README.md) | `.cursor/rules/ai-agent-ecosystem.mdc` | `.cursor/agents/*.md` | `.cursor/skills/` |
 
-Build all non-Antigravity bundles with `python scripts/build_adapters.py --adapter all`. Validate them with `python scripts/validate_adapters.py`. Build the shared root plugin bundle with `python scripts/build_single_plugin.py` and validate marketplace metadata with `python scripts/validate_marketplaces.py`.
+## Install a project adapter
 
-Install all native adapters into an existing project with `python scripts/install_adapter.py --adapter all --target <project-path>`, or select one adapter with `--adapter codex`, `--adapter copilot`, `--adapter claude-code`, or `--adapter cursor`. Run with `--dry-run` first. The installer preserves existing root instructions, skips conflicting unowned files, and records ownership for safe updates and uninstall. Cursor's MDC rule is a dedicated managed file (not a merged block) so its required frontmatter stays at the start.
+Run these commands in Bash with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. Replace `../my-project` with the target repository path and `codex` with the adapter you want. Use `all` for all four project adapters.
 
-## Marketplace manifests
+```bash
+git clone https://github.com/hd159/ai-agent.git
+cd ai-agent
+uv run --python 3.12 python scripts/install_adapter.py --adapter codex --target "../my-project" --dry-run
+```
 
-All marketplace catalogs resolve the canonical root bundle using `"source": "./"`:
+Review the preview, then install. Open a fresh coding-agent session in the target repository.
 
-- Claude Code: `.claude-plugin/marketplace.json`
-- Codex core-plugins: reuses `.claude-plugin/marketplace.json` and root `.codex-plugin/plugin.json`
-- GitHub Copilot CLI reuses `.claude-plugin/marketplace.json` and loads `.plugin/plugin.json` with root skills and a role dispatch bootstrap.
-- Cursor: `.cursor-plugin/marketplace.json`
-- Antigravity: root `plugin.json`
+```bash
+uv run --python 3.12 python scripts/install_adapter.py --adapter codex --target "../my-project"
+```
 
-There is no `plugins/` package mirror and no `.agents/plugins/marketplace.json`. The Codex root manifest declares `./agents/` and `./skills/`; current Codex core-plugins consumes the skill path, while native custom agent profiles are provided by the Codex adapter.
+The installer preserves user-authored instructions, reports conflicting files it leaves untouched, and records its files in `.agent-ecosystem/adapters/` in the target repository. For a branch or tag, pass `--branch <ref>` to `git clone`.
 
-See the [Root-Shared Native Plugin Marketplaces](../marketplaces/README.md) guide for details.
+## Update or uninstall a project adapter
 
-## Runtime adapter guides
+To update, run `git pull --ff-only` in the ecosystem clone, then repeat the preview and install for the same target and adapter.
 
-- [Codex](codex/README.md)
-- [GitHub Copilot](copilot/README.md)
-- [Claude Code](claude-code/README.md)
-- [Cursor](cursor/README.md)
-- [Antigravity](antigravity/README.md)
-- [Adapter architecture](../architecture/MULTI-PLATFORM-ADAPTERS.md)
+Add `--uninstall` to remove adapter-managed files and instruction blocks.
+
+```bash
+uv run --python 3.12 python scripts/install_adapter.py --adapter codex --target "../my-project" --uninstall
+```
+
+See the [adapter architecture](../architecture/MULTI-PLATFORM-ADAPTERS.md) for generation and ownership details, and the [marketplace guide](../marketplaces/README.md) for plugin packaging.

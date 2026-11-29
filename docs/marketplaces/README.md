@@ -1,6 +1,6 @@
 # One Root Bundle, Multiple Native Marketplaces
 
-AI Agent Ecosystem uses one canonical generated bundle at the repository root. Copilot CLI shares root `skills/` and hands scoped role prompts to its built-in `general-purpose` subagent.
+AI Agent Ecosystem uses one generated bundle at the repository root. For user-facing installation and update steps, see the [installation quickstart](../../README.md#installation).
 
 ## Canonical repository layout
 
@@ -40,22 +40,13 @@ The hidden metadata directories contain manifests only. All component paths are 
 
 ### Claude Code and GitHub Copilot CLI
 
-Both clients use the Claude-format marketplace entry with `"source": "./"`. Claude Code loads root `./agents/` and `./skills/`. Copilot CLI reads `.plugin/plugin.json`, which enables `./skills/`, sets `agents` to an empty list, and introduces the dispatch skill at session start. [GitHub Copilot CLI manifest discovery](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#file-locations)
+Claude Code loads root `./agents/` and `./skills/` through the Claude-format marketplace. Copilot CLI supports a direct GitHub install and can also use that marketplace. Both Copilot paths load `.plugin/plugin.json`, which enables `./skills/`, sets `agents` to an empty list, and introduces the dispatch skill at session start. [GitHub Copilot CLI manifest discovery](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#file-locations)
 
 ### Codex core-plugins
 
 Current Codex core-plugins scans `.claude-plugin/marketplace.json` as a supported marketplace catalog and resolves a local source of `"./"` to the repository root. It also recognizes the root plugin manifest under `.codex-plugin/plugin.json`.
 
-The root Codex manifest declares both `"agents": "./agents/"` and `"skills": "./skills/"` so the shared root contract is explicit. The current Codex core plugin manifest parser consumes the `skills` component; it does not currently map the `agents` field into custom subagent profiles. Install the native Codex agent profiles with the existing adapter when custom subagents are needed:
-
-```powershell
-python .\scripts\install_adapter.py --adapter codex --target "D:\Projects\MyProject" --dry-run
-python .\scripts\install_adapter.py --adapter codex --target "D:\Projects\MyProject"
-```
-
-This installs `.codex/agents/*.toml` and project `AGENTS.md` from canonical sources; it does not create a second plugin bundle.
-
-The repository intentionally does not keep `.agents/plugins/marketplace.json`. Codex discovers the shared Claude-format marketplace catalog directly.
+The Codex plugin loader consumes the `skills` component from the manifest. The [Codex project adapter](../adapters/codex/README.md#install-into-a-project) generates `.codex/agents/*.toml` and project `AGENTS.md` from the same sources. Codex uses the shared Claude-format catalog for this repository.
 
 ### Cursor
 
@@ -63,15 +54,7 @@ Cursor reads `.cursor-plugin/plugin.json` and `.cursor-plugin/marketplace.json`.
 
 The `rules/ai-agent-constitution.mdc` file is generated from the canonical constitution source with native MDC frontmatter and `alwaysApply: true`.
 
-For Cursor Team Marketplace installation:
-
-1. Open the Cursor Dashboard → **Plugins**.
-2. Under **Team Marketplaces**, choose **Add Marketplace**.
-3. Choose **Import from Repo** and enter `https://github.com/hd159/ai-agent`.
-4. Add and review **AI Agent Ecosystem**.
-5. In Cursor, open **Customize** and install the plugin.
-
-Cursor Team Marketplace requires Teams or Enterprise.
+See the [Cursor guide](../adapters/cursor/README.md#install-or-update-the-plugin) for personal and team installation.
 
 ## Build and validate
 

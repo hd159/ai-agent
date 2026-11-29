@@ -1,10 +1,10 @@
 # AI Agent Ecosystem — User Guide
 
-This guide explains how to install the reusable agent team in Antigravity, Codex, GitHub Copilot, or Claude Code, open a project, initialize shared project memory, delegate work, and resume across sessions.
+This guide covers using the agent team in Antigravity, Codex, GitHub Copilot, Claude Code, and Cursor, from opening a project to delegating work and resuming across sessions.
 
 ## 1. What is installed?
 
-Install the AI Agent Ecosystem once in Antigravity. One plugin contains:
+The ecosystem includes seven roles.
 
 - Team Orchestrator — primary project coordinator.
 - Architecture Agent — architecture, ADRs, module boundaries, task decomposition.
@@ -13,38 +13,16 @@ Install the AI Agent Ecosystem once in Antigravity. One plugin contains:
 - Backend Agent — APIs, domain logic, persistence, authorization, integrations.
 - Infrastructure Agent — runtime, CI/CD, secrets, observability, operations.
 - QA Agent — independent test planning, regression, acceptance evidence.
-- Shared skills, engineering rules, team presets, and project templates.
 
-The plugin repository is generic. Product code, project context, architecture decisions, task state, and session history belong in each product repository.
+It also includes shared skills, engineering rules, team presets, and project templates. Keep product code, project context, decisions, and execution state in the application repository.
 
 ## 2. Install and verify
 
-Run in PowerShell or the Antigravity CLI terminal:
+Choose your coding agent in the [installation quickstart](../README.md#installation). Start a fresh session after installing or updating, then ask the agent to load `verification-before-completion` to check skill discovery. Each quickstart links to its runtime's update and verification steps.
 
-~~~powershell
-agy plugin install https://github.com/hd159/ai-agent
-agy plugin list
-agy agents
-~~~
+## 3. Set up a project adapter
 
-To update the plugin, run the install command again. To remove it:
-
-~~~powershell
-agy plugin uninstall ai-agent
-~~~
-
-After updating, restart Antigravity and start a new session to load the updated agent definition. Check `agy plugin list --json` and `agy agents`. In the Antigravity App select Team Orchestrator using the agent selector (or Customizations > Installed > ai-agent > Agents). Do not type `@team-orchestrator` in the App composer; its `@` search does not select primary agents. In the CLI, use `agy --agent team-orchestrator` from the product repository root.
-
-## 3. Install Codex, Copilot, Claude Code, or Cursor adapters
-
-For non-Antigravity runtimes, clone the ai-agent repository and install the adapter into the target project. Preview changes first:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter all --target ..\my-project --dry-run
-python .\scripts\install_adapter.py --adapter all --target ..\my-project
-~~~
-
-The all option installs Codex, Copilot, Claude Code, and Cursor together; use codex, copilot, claude-code, or cursor to install only one runtime. The installer preserves existing root instructions, avoids overwriting unmanaged conflicting profiles/skills, and records ownership under .agent-ecosystem/adapters/. See [Native Runtime Adapters](adapters/README.md) for details. Start a new runtime session after installation and run the capability-smoke-test skill where available.
+Use a project adapter when the team needs repository-local rules and skills, or to install all seven named Codex subagents. [Project adapter installation](adapters/README.md#install-a-project-adapter)
 
 ## 4. Open the correct workspace
 
@@ -69,7 +47,7 @@ A new project usually starts with discovery, MVP scope, architecture, and approv
 
 ## 6. Start work with Team Orchestrator
 
-Select Team Orchestrator in the Antigravity App agent picker, or run `agy --agent team-orchestrator` in the CLI. CLI `@` can message an existing subagent; App `@` does not select a primary custom agent.
+In Antigravity, select Team Orchestrator in the app or run `agy --agent team-orchestrator` in the CLI. In Codex, Claude Code, or Cursor with the role available, ask for `team-orchestrator`. In Copilot, ask for the orchestration role using `copilot-role-dispatch`. [Antigravity agent selection](adapters/antigravity/README.md#install-from-github)
 
 For a new project:
 

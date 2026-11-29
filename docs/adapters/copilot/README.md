@@ -1,16 +1,25 @@
 # GitHub Copilot Adapter — v0.4.0
 
-The Copilot adapter installs repository instructions and skills for GitHub Copilot CLI and supported IDE agent modes. The role dispatch skill supplies seven specialist prompts for Copilot's native workers.
+## Install or update the CLI plugin
 
-## Install the Copilot CLI plugin
+Use `copilot plugin install hd159/ai-agent` for the default branch. To update a direct install, run `copilot plugin update ai-agent-ecosystem`. [Copilot CLI plugin commands](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#plugin-specification-for-install-command)
+
+### Install the preview branch
+
+Register `codex/antigravity-context-checkpoint` as a marketplace source to test the role-dispatch build on that branch.
 
 ```bash
-copilot plugin marketplace add hd159/ai-agent
+copilot plugin marketplace add 'hd159/ai-agent#codex/antigravity-context-checkpoint'
 copilot plugin install ai-agent-ecosystem@ai-agent-ecosystem
-copilot plugin list
 ```
 
-Start a new Copilot CLI session and ask for a bounded specialist task, for example “Use `copilot-role-dispatch` to have QA verify these acceptance checks.” The session-start hook introduces the skill. It provides the role and task scope to Copilot's built-in `general-purpose` subagent, which uses the active host tool permissions and receives repository instructions. [GitHub Copilot CLI subagents](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents)
+For a marketplace install, run `copilot plugin marketplace update ai-agent-ecosystem` before updating the plugin. Use `copilot plugin list` to check the installation. [Copilot CLI marketplace commands](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#copilot-plugin-marketplace-alias-marketplaces-subcommands)
+
+## Install into a project
+
+Use `--adapter copilot` in the [project adapter installer](../README.md#install-a-project-adapter) for repository rules and skills in Copilot CLI and supported IDE agent modes. The adapter merges a managed block into `.github/copilot-instructions.md` and records its files in `.agent-ecosystem/adapters/copilot.json`.
+
+When updating an older adapter installation, rerun it to remove the old specialist profiles recorded in its registry. User-authored profiles are preserved. [Update or uninstall](../README.md#update-or-uninstall-a-project-adapter)
 
 ## Generated layout
 
@@ -25,32 +34,9 @@ Start a new Copilot CLI session and ask for a bounded specialist task, for examp
       SKILL.md
 ~~~
 
-Skills use `.github/skills`, Copilot's native project-level location. The project adapter includes the shared constitution and the role dispatch instruction in its managed block.
-
-## Install into a project
-
-From a clone of this ecosystem repository:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter copilot --target ..\my-project --dry-run
-python .\scripts\install_adapter.py --adapter copilot --target ..\my-project
-~~~
-
-The installer merges ecosystem instructions into `.github/copilot-instructions.md` using managed markers. Updating a previous installation removes the generated profiles registered to this adapter. User-owned profiles and instructions are preserved. The registry lives at `.agent-ecosystem/adapters/copilot.json`.
-
-Update by running the install command again. Uninstall only ecosystem-managed files and the managed instruction block with:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter copilot --target ..\my-project --uninstall
-~~~
-
-## Surface compatibility
-
-Verify native delegation in the active Copilot surface. Where delegation is unavailable, the skill describes when the primary agent can perform the scoped work directly. Tool access and approvals follow the host policy.
-
 ## Runtime verification
 
-Start a new Copilot CLI or supported IDE agent session. Confirm the dispatch skill loads and the native worker receives the repository instructions. Verify the actual operations required by the task and record their results.
+Open a new session and ask “Use `copilot-role-dispatch` to have QA review these acceptance criteria.” Confirm that the skill sends the role and scope to a built-in `general-purpose` subagent and that it receives the applicable repository instructions. Tool access and approvals follow the active Copilot surface and policy. Where delegation is unavailable, the skill describes when the primary agent can perform the scoped work directly.
 
 ## Native references
 

@@ -1,113 +1,59 @@
 # AI Agent Ecosystem
 
-**Ecosystem:** `0.4.0` — Hybrid multi-runtime agent framework  
-**Antigravity plugin:** `0.3.2` (backward-compatible)  
-**Runtimes:** Antigravity, Codex (CLI / desktop / IDE), GitHub Copilot, Claude Code CLI, Cursor  
-**License:** MIT
+A shared engineering team for Antigravity, Codex, GitHub Copilot, Claude Code, and Cursor. It includes seven roles and reusable skills for planning, implementation, verification, and resuming work across sessions.
 
-A complete multi-agent engineering team maintained in **one canonical GitHub repository**. It preserves the installable Antigravity plugin and generates native agent profiles, instructions, and reusable skills for Codex, GitHub Copilot, Claude Code, and Cursor.
+## Installation
 
-## Install — one command
+Choose your coding agent. Plugin installs use GitHub directly and require no local clone or Python setup.
 
-~~~powershell
-agy plugin install https://github.com/hd159/ai-agent
-~~~
+[Antigravity](#antigravity) · [Codex](#codex) · [GitHub Copilot CLI](#github-copilot-cli) · [Claude Code](#claude-code) · [Cursor](#cursor) · [Project adapters](#project-adapters)
 
-Then verify:
-
-~~~powershell
-agy plugin list
-agy plugin list --json
-agy agents
-~~~
-
-To update, run the same install command again. To uninstall:
-
-~~~powershell
-agy plugin uninstall ai-agent
-~~~
-
-All specialists ship together. You do **not** need to install or clone nine separate repositories, copy plugin folders, or run a local folder installer.
-
-## Native Plugin Marketplaces — Codex, Claude Code, Copilot CLI, and Cursor
-
-All native marketplaces share one generated root bundle:
-
-- `./agents/` — seven specialist agent definitions
-- `./skills/` — 20 reusable skills
-- `./rules/` — shared constitution and Cursor MDC rule
-
-The marketplace entry points use the repository root as their source (`"./"`):
-
-| Runtime | Marketplace / manifest |
-|---|---|
-| Antigravity | Root `plugin.json` |
-| Claude Code | `.claude-plugin/marketplace.json` + `.claude-plugin/plugin.json` |
-| Codex core-plugins | Reuses `.claude-plugin/marketplace.json`; root `.codex-plugin/plugin.json` |
-| GitHub Copilot CLI | Reuses `.claude-plugin/marketplace.json` and loads `.plugin/plugin.json` |
-| Cursor | `.cursor-plugin/marketplace.json` + `.cursor-plugin/plugin.json` |
-
-There is no `plugins/` component mirror and no `.agents/plugins/marketplace.json`. Codex core-plugins recognizes `.claude-plugin/marketplace.json` and resolves `"source": "./"` to the repository root. The root Codex manifest declares `./agents/` and `./skills/`; current Codex core-plugins consumes the skills component, while custom Codex subagent profiles are installed by the native adapter.
-
-**Codex:** Add `https://github.com/hd159/ai-agent` as a plugin marketplace using the repository root. Install the AI Agent Ecosystem plugin from the discovered marketplace. For native custom subagents, use the adapter:
-
-```powershell
-python .\scripts\install_adapter.py --adapter codex --target ..\my-project --dry-run
-python .\scripts\install_adapter.py --adapter codex --target ..\my-project
-```
-
-**Claude Code:** Add `https://github.com/hd159/ai-agent` as a marketplace. Its catalog uses `"source": "./"` and the plugin manifest resolves the root `agents/` and `skills/` directories.
-
-**Copilot CLI:** Register the marketplace and install the plugin. Use `copilot-role-dispatch` to send a specialist role and scoped task to Copilot's built-in `general-purpose` subagent. The [Copilot adapter](docs/adapters/copilot/README.md) also installs repository instructions and skills into a target project.
+### Antigravity
 
 ```bash
-copilot plugin marketplace add hd159/ai-agent
-copilot plugin install ai-agent-ecosystem@ai-agent-ecosystem
+agy plugin install https://github.com/hd159/ai-agent
 ```
 
-**Cursor:** Import `https://github.com/hd159/ai-agent` as a Team Marketplace from Dashboard → Plugins → Team Marketplaces → Add Marketplace → Import from Repo. The catalog uses `"source": "./"` and resolves root agents, skills, and rules. Team Marketplace requires Cursor Teams or Enterprise.
+Run `agy agents` to see the seven agents. Run the same install command to update. [Antigravity setup](docs/adapters/antigravity/README.md)
 
-Build and validate the one root bundle:
+### Codex
 
-```powershell
-python .\scripts\build_single_plugin.py
-python .\scripts\build_single_plugin.py --check
-python .\scripts\validate_repo.py
-python .\scripts\validate_plugin.py
-python .\scripts\validate_agent_tools.py
-python .\scripts\validate_capabilities.py
-python .\scripts\validate_marketplaces.py
-python -m unittest discover -s tests -v
+```bash
+codex plugin marketplace add hd159/ai-agent
+codex plugin add ai-agent-ecosystem@ai-agent-ecosystem
 ```
 
-See [Root-Shared Native Plugin Marketplaces](docs/marketplaces/README.md) for manifest details and runtime compatibility notes.
+To install from the desktop app, run the first command, then open **Plugins** and install **AI Agent Ecosystem**. The plugin loads the shared skills. Use the [Codex project adapter](docs/adapters/codex/README.md#install-into-a-project) for project rules and all seven named subagents in Codex Desktop, CLI, or IDE. [Codex setup and updates](docs/adapters/codex/README.md)
 
-## Install a native adapter in an existing project
+### GitHub Copilot CLI
 
-The Antigravity plugin remains installable with the original command above. For other coding agents, clone this repository and use the native adapter installer:
+Use the [preview install](docs/adapters/copilot/README.md#install-the-preview-branch) while role-based delegation is still on the preview branch. The command below installs from the default branch.
 
-```powershell
-python .\scripts\install_adapter.py --adapter all --target ..\my-project --dry-run
-python .\scripts\install_adapter.py --adapter all --target ..\my-project
-
-# Or install only one runtime
-python .\scripts\install_adapter.py --adapter codex --target ..\my-project
-python .\scripts\install_adapter.py --adapter copilot --target ..\my-project
-python .\scripts\install_adapter.py --adapter claude-code --target ..\my-project
-python .\scripts\install_adapter.py --adapter cursor --target ..\my-project
+```bash
+copilot plugin install hd159/ai-agent
 ```
 
-Run with `--dry-run` before installing. Existing root instructions are preserved inside managed blocks; Cursor receives a dedicated `.cursor/rules/ai-agent-ecosystem.mdc` file because MDC frontmatter must remain at the file start. Unmanaged conflicting agent, rule, or skill files are not overwritten. Re-run the install command to update. Use `--uninstall` to remove only installer-managed files.
+Open a new session and ask Copilot to use `copilot-role-dispatch` for a scoped task.
 
-See [Native Runtime Adapters](docs/adapters/README.md) and [Multi-Platform Adapter Architecture](docs/architecture/MULTI-PLATFORM-ADAPTERS.md).
+### Claude Code
 
-## Selecting an agent
+```bash
+claude plugin install ai-agent-ecosystem --marketplace hd159/ai-agent
+```
 
-**App:** Open Customizations > Installed > ai-agent > Agents, then use the agent selector to start a new Team Orchestrator session. App `@team-orchestrator` is not a primary-agent selector; `@` searches project references.
+The one-command install requires Claude Code v2.1.292 or later. The plugin includes the specialist subagents and shared skills. [Setup for older versions and updates](docs/adapters/claude-code/README.md)
 
-**CLI:** Open the product workspace and run `agy --agent team-orchestrator` (or open `/agents`). CLI `@` messages an existing subagent, not a primary agent.
+### Cursor
 
-If the custom agent can only read files despite Turbo, see [Agent Diagnostics](docs/AGENT-DIAGNOSTICS.md). Check actual tools in a new session and compare with the built-in agent; plugin packaging validation alone does not prove write/terminal capabilities.
+In **Customize**, choose **From GitHub Repository**, enter `https://github.com/hd159/ai-agent`, then install **AI Agent Ecosystem** from the imported marketplace. [Cursor setup and updates](docs/adapters/cursor/README.md)
+
+### Project adapters
+
+Use a project adapter to keep instructions and skills in a target repository. Codex, Claude Code, and Cursor adapters also install named subagent profiles. The [project adapter guide](docs/adapters/README.md#install-a-project-adapter) has copy-paste commands for installing, updating, and uninstalling. The [marketplace guide](docs/marketplaces/README.md) describes how the plugins are packaged.
+
+## First session
+
+Open your application repository in the coding agent. Use `team-orchestrator` for work that spans roles, or ask Copilot to use `copilot-role-dispatch`. With a skills-only install, ask the agent to load a skill by name, such as `verification-before-completion`. [User guide](docs/USER-GUIDE.md)
 
 ## Capability validation
 
@@ -142,7 +88,7 @@ Also included:
 
 ## Repository design
 
-This repository is the canonical source and remains the installable Antigravity plugin. Native adapters are generated from the same source:
+This repository contains the shared plugin bundle and the source modules used to generate project adapters.
 
 ~~~text
 ai-agent/
@@ -241,6 +187,7 @@ python .\scripts\validate_repo.py
 python .\scripts\validate_plugin.py
 python .\scripts\validate_agent_tools.py
 python .\scripts\validate_capabilities.py
+python .\scripts\validate_marketplaces.py
 python .\scripts\build_single_plugin.py --check
 python -m unittest discover -s tests -v
 ~~~
@@ -305,7 +252,7 @@ The documentation is generic and belongs in this ecosystem repository. Product-s
 
 ## Design principles
 
-1. **One repository, native distributions.** Antigravity remains a single plugin; other runtimes receive native project adapters generated from the same repository.
+1. **One repository, native distributions.** Plugins and project adapters share one set of source modules.
 2. **Modular source, runtime adapters.** Specialist source modules remain separated under `modules/`; each adapter builds only its host-native files.
 3. **Shared skills, not duplicated procedures.** Skills are portable and reusable across specialist agents.
 4. **Project teams are configuration.** A team manifest selects roles and workflow stages without requiring separate plugin repositories.

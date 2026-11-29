@@ -1,6 +1,14 @@
 # Cursor Adapter — v0.4.0
 
-The Cursor adapter generates native Cursor project rules, custom subagents, and Agent Skills from the canonical AI Agent Ecosystem sources.
+## Install or update the plugin
+
+Use the [Cursor quickstart](../../../README.md#cursor) to import the marketplace in **Customize**. If the import option is unavailable in your setup, use the project adapter below. [Cursor repository imports](https://cursor.com/docs/skills#installing-skills-from-a-repository)
+
+On Teams or Enterprise, a team admin can import `https://github.com/hd159/ai-agent` through **Dashboard → Plugins & MCPs → Team Marketplaces → Add Marketplace → Import from Repo**. To update the team catalog, use **Refresh** or enable **Auto Refresh** in Marketplace Settings. [Cursor Team Marketplace](https://cursor.com/docs/plugins#add-a-team-marketplace)
+
+## Install into a project
+
+Use `--adapter cursor` in the [project adapter installer](../README.md#install-a-project-adapter) to install Cursor rules, agents, and skills in the target repository. The installer owns `ai-agent-ecosystem.mdc` as one file so its required frontmatter stays at the top. Keep your own rules in separate `.mdc` files. [Update or uninstall](../README.md#update-or-uninstall-a-project-adapter)
 
 ## Generated layout
 
@@ -31,32 +39,6 @@ alwaysApply: true
 ~~~
 
 Each custom subagent uses Markdown YAML frontmatter with `name` and `description`, followed by the canonical role instructions. The shared skills are installed into `.cursor/skills/`, Cursor's native project skill directory.
-
-## Install into a project
-
-From a clone of this ecosystem repository:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter cursor --target ..\my-project --dry-run
-python .\scripts\install_adapter.py --adapter cursor --target ..\my-project
-~~~
-
-Install all four non-Antigravity adapters together:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter all --target ..\my-project --dry-run
-python .\scripts\install_adapter.py --adapter all --target ..\my-project
-~~~
-
-The installer treats `ai-agent-ecosystem.mdc` as a dedicated, exclusively managed rule file. MDC frontmatter must remain at the start of the file, so it is not merged into a user-authored rule. If that exact path already exists and is not registered to this installer, it is left untouched and reported as a conflict. Put your own rules in separate `.mdc` files.
-
-Update by running the install command again. Uninstall only ecosystem-managed files with:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter cursor --target ..\my-project --uninstall
-~~~
-
-The installer preserves other Cursor rules, agents, skills, and project files.
 
 ## Runtime behavior
 

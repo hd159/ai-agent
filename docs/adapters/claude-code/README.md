@@ -1,6 +1,26 @@
 # Claude Code Adapter — v0.4.0
 
-The Claude Code adapter generates native project instructions, subagent profiles, and skills from the shared ecosystem sources.
+## Install or update the plugin
+
+Use the [one-command install](../../../README.md#claude-code) with Claude Code v2.1.292 or later. Older versions support the following commands inside a Claude Code session.
+
+```text
+/plugin marketplace add hd159/ai-agent
+/plugin install ai-agent-ecosystem@ai-agent-ecosystem
+```
+
+Run these shell commands to fetch updates, then start a new session or use `/reload-plugins`.
+
+```bash
+claude plugin marketplace update ai-agent-ecosystem
+claude plugin update ai-agent-ecosystem@ai-agent-ecosystem
+```
+
+See the [Claude Code plugin guide](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command) for installation options and Git refs.
+
+## Install into a project
+
+Use `--adapter claude-code` in the [project adapter installer](../README.md#install-a-project-adapter) to keep instructions, subagents, and skills in the target repository. The installer merges a managed block into `CLAUDE.md` and records its files in `.agent-ecosystem/adapters/claude-code.json`. [Update or uninstall](../README.md#update-or-uninstall-a-project-adapter)
 
 ## Generated layout
 
@@ -20,28 +40,9 @@ CLAUDE.md
       SKILL.md
 ~~~
 
-Agent profiles use YAML frontmatter with name and description followed by the canonical role instructions. The adapter intentionally omits a tools allowlist so Claude Code applies the active runtime's configured tools and permissions.
-
-## Install into a project
-
-From a clone of this ecosystem repository:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter claude-code --target ..\my-project --dry-run
-python .\scripts\install_adapter.py --adapter claude-code --target ..\my-project
-~~~
-
-The installer merges ecosystem instructions into CLAUDE.md using explicit managed markers, preserves user-authored content, and records installed files in .agent-ecosystem/adapters/claude-code.json. Unmanaged conflicting files are never overwritten.
-
-Update by running the install command again. Uninstall only ecosystem-managed files and the managed instruction block with:
-
-~~~powershell
-python .\scripts\install_adapter.py --adapter claude-code --target ..\my-project --uninstall
-~~~
-
 ## Runtime verification
 
-Start a new Claude Code session in the target project. Verify CLAUDE.md and the custom agents are discovered. Invoke the capability-smoke-test skill. Test read, write, shell, MCP, and Agent delegation separately. A generated agent profile does not grant tool access or override Claude Code permission settings.
+Start a new session, run `/agents`, and check for the specialist agents. For a project install, also confirm that `CLAUDE.md` loads. Use `capability-smoke-test` to check the operations your task needs. Claude Code controls tools and approvals for the session.
 
 ## Native references
 
