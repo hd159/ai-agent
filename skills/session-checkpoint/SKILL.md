@@ -4,16 +4,19 @@ disable-model-invocation: true
 description: >-
   Persist work completed, task progress, blockers, decisions, verification
   evidence, and next actions to project execution state and an append-only
-  session journal before pausing or handing work back.
+  session journal at task milestones, before pausing, and before context
+  compaction at 150,000 tokens.
 ---
 
 # Session Checkpoint
 
-Use this skill after a meaningful task outcome, when work becomes blocked, before switching major workstreams, and before returning control to the user.
+Use this procedure after a meaningful task outcome, when work becomes blocked, before switching major workstreams, before a pause or handoff, and before compacting a chat that reached the context budget.
 
 ## 1. Gather facts
 
 Inspect the current task contract, relevant changed files, source-control diff/status, verification output, and specialist handoffs. Separate verified facts from agent-reported claims and assumptions.
+
+If the milestone is coherent, verified, and local commits are authorized, review the staged diff and commit only task-owned changes. Record the resulting SHA. For uncommitted work, record `HEAD`, the working-tree status, the changed paths, and which checks passed or still need to run. Reconfirm any verification evidence that the project gate requires to match the committed revision.
 
 ## 2. Update task records
 
@@ -55,7 +58,13 @@ Include:
 
 Read back state.json and the newly written journal. Confirm the task statuses, blockers, and next actions agree. If a write or read-back fails, tell the user exactly what was not persisted.
 
-Do not rely on a runtime shutdown hook. A checkpoint is an explicit work action, not an assumed side effect of ending a chat.
+## 6. Apply the context budget
+
+Use **150,000 tokens** as the inclusive checkpoint-and-compact threshold. Check the current session at milestones and before another substantial phase. Prefer the host's active context count. For the latest prompt, count input including cache-read and cache-write once. Lifetime totals, output tokens, and another session's usage cannot establish this threshold.
+
+When the current Antigravity session provides its transcript path or CLI status-line JSON, the bundled helper outputs the prompt count and action without copying transcript content into chat. The available modes are `context_budget.py --transcript <current-transcript-path>` and `context_budget.py --statusline` with that session's JSON on stdin. An `unknown` result still permits the normal milestone and pause checkpoints.
+
+Once the checkpoint is written and read back, use the current session's native compact entry point if verified. For Antigravity App and interactive CLI, `/compact` is a command for the chat composer. If the runtime cannot submit it, give the user the checkpoint path and `/compact` as the next command. On hosts without compaction, or if compaction fails or leaves the session over budget, open a fresh chat from the checkpoint and follow `project-memory`. Use the latest measurement after compaction and avoid retrying on the same snapshot.
 
 ## Gate reconciliation
 

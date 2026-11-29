@@ -14,20 +14,18 @@ Use this skill whenever work starts on an existing project, resumes after a gap,
 
 The default location is .agent-ecosystem/ in the target application's repository. Do not confuse it with the installed AI Agent Ecosystem plugin repository.
 
-Read in this order:
-1. PROJECT_CONTEXT.md and team.json.
-2. execution/state.json and execution/plan.json.
-3. Current architecture document and only the ADRs relevant to the requested work.
-4. Active task contracts under execution/tasks/.
-5. Unresolved handoffs under execution/handoffs/.
-6. The newest session checkpoint under execution/sessions/.
+For a new chat resuming existing work, read `.agent-ecosystem/execution/state.json` first. Use its current focus, active task, blockers, and next action to decide what else to load.
 
-Do not read every historical journal by default. Follow references into older sessions only when a decision, blocker, or task history requires it.
+1. Read the active task contract, the newest relevant session checkpoint, and unresolved handoffs for that task.
+2. Read `PROJECT_CONTEXT.md`, `team.json`, and the relevant part of `execution/plan.json` when needed to recover scope, ownership, or dependencies.
+3. Read the architecture baseline and relevant ADRs when the task depends on them. Follow older sessions only to resolve a specific decision or blocker.
+
+If state is missing, recover the current task from the latest relevant checkpoint, task records, and Git evidence. A first-time project setup starts with project context and the team manifest.
 
 ## 2. Reconcile before trusting
 
 - Inspect the current source files and source-control status relevant to the task.
-- Compare the current repository commit with the source snapshot recorded in state.json or the latest checkpoint.
+- Compare the current SHA, working-tree status, and relevant diff with the recorded source snapshot. A matching SHA can still have different uncommitted changes.
 - Treat source code and reproducible verification as evidence of implementation.
 - Treat approved architecture documents and ADRs as the design record.
 - Treat task contracts as the detailed work record and state.json as the current dashboard.
@@ -43,7 +41,7 @@ Before doing more work, summarize:
 - In-progress and pending tasks.
 - Blockers and pending decisions.
 - Last checkpoint and whether it is stale.
-- The next recommended action.
+- The next concrete action. Continue it when authorized and the source and evidence agree.
 
 Do not infer that work continued while no session was active. Do not mark a task complete based only on a prior assistant statement.
 
