@@ -16,6 +16,12 @@ Use this procedure after a meaningful task outcome, when work becomes blocked, b
 
 Inspect the current task contract, relevant changed files, source-control diff/status, verification output, and specialist handoffs. Separate verified facts from agent-reported claims and assumptions.
 
+From the target project root, read the state and save its `revision` before preparing the checkpoint. Replace `<skill-dir>` with the directory containing this `SKILL.md`.
+
+```bash
+python "<skill-dir>/scripts/state_store.py" read --project .
+```
+
 If the milestone is coherent, verified, and local commits are authorized, review the staged diff and commit only task-owned changes. Record the resulting SHA. For uncommitted work, record `HEAD`, the working-tree status, the changed paths, and which checks passed or still need to run. Reconfirm any verification evidence that the project gate requires to match the committed revision.
 
 ## 2. Update task records
@@ -28,16 +34,15 @@ For every affected task:
 
 ## 3. Reconcile execution state
 
-Update execution/state.json as the concise current snapshot:
-- Overall status and current phase.
-- Current focus.
-- Last checkpoint timestamp and session ID.
-- Source commit or working-tree snapshot when available.
-- Task status summary.
-- Current blockers and pending decisions.
-- Next concrete actions.
+The Team Orchestrator publishes the snapshot with the bundled writer. Specialists return handoffs. Prepare a JSON file with the next journal's `last_session_id` and any project fields you intend to change. Other supported fields are `status`, `current_phase`, `current_focus`, `source_commit`, `blockers`, `pending_decisions`, and `next_actions`.
 
-The Team Orchestrator is the single writer of state.json. Specialists return handoffs; they do not concurrently overwrite the shared snapshot.
+```bash
+python "<skill-dir>/scripts/state_store.py" update --project . --expected-revision "<revision>" --patch "<summary.json>"
+```
+
+The writer timestamps the update and rebuilds `tasks` from the task contracts. A patch with `last_session_id` also records the checkpoint time. `completed` and `failed` tasks remain in their individual files. Omit `--patch` to refresh the task list or migrate an older state while keeping the previous checkpoint. Use the writer for every snapshot change.
+
+Exit code `3` means the lock is held or the state revision changed. Read the latest state and affected task contracts, reconcile your planned changes with the newer checkpoint, then retry. Keep `.state.lock` in place so concurrent writers use the same lock.
 
 ## 4. Write the session journal
 
@@ -56,7 +61,7 @@ Include:
 
 ## 5. Verify persistence
 
-Read back state.json and the newly written journal. Confirm the task statuses, blockers, and next actions agree. If a write or read-back fails, tell the user exactly what was not persisted.
+Use `state_store.py read` and read back the newly written journal. At the revision returned by `update`, confirm the active task statuses, blockers, and next actions agree. If the snapshot advanced again, reconcile against the newer state. Report any write or read-back failure and which records it affected.
 
 ## 6. Apply the context budget
 

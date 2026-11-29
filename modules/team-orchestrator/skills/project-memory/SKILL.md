@@ -53,7 +53,7 @@ When the user requests an architecture update:
 3. Update the architecture document with a current-as-of date and source commit when available.
 4. Preserve historical decisions. Add a superseding ADR or decision-log entry for material changes; do not rewrite an old ADR as though the new decision had always existed.
 5. Record unresolved questions, risks, and assumptions separately.
-6. Update state.json and create a session checkpoint describing the review and evidence.
+6. Publish state and create a session journal through `session-checkpoint` to record the review and evidence.
 
 ## 5. 3-Gate ADR Filter and domain language
 
@@ -69,7 +69,7 @@ When the user requests an architecture update:
 ## 6. Privacy and persistence
 
 - Never write secrets, access tokens, passwords, private keys, or sensitive personal data into project memory.
-- Keep state.json concise; put detail in task files, ADRs, and session journals.
+- Use the `session-checkpoint` writer to keep the snapshot focused on active tasks. Read completed and failed work from task contracts, ADRs, and session journals as needed.
 - Use ISO 8601 timestamps with explicit timezone offsets.
 - Do not claim persistence until the relevant files were actually written and read back successfully.
 - Do not commit or push project memory unless the user or project policy authorizes it.

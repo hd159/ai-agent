@@ -137,7 +137,7 @@ Each initialized project gets:
 ├── artifacts/                   # Architecture, ADRs, product and delivery docs
 └── execution/
     ├── plan.json                # Planned phases and approval gates
-    ├── state.json               # Current execution snapshot
+    ├── state.json               # Current execution snapshot with active tasks
     ├── tasks/                   # Detailed task contracts
     ├── handoffs/                # Specialist handoff records
     ├── verification/            # Independent QA records and sanitized evidence logs
@@ -151,7 +151,7 @@ The three persistence layers have distinct responsibilities:
 2. **Execution state:** current phase, task statuses, blockers, pending decisions, evidence, and next actions.
 3. **Session journal:** what happened in each work session and where the next session should resume.
 
-The Team Orchestrator must load the current state before continuing an existing project, checkpoint after meaningful task outcomes, and write a session journal before handing work back. Specialist agents return handoffs; the orchestrator is the single writer that reconciles those handoffs into the shared execution state.
+The Team Orchestrator loads the current state before continuing a project and checkpoints after meaningful task outcomes and before handing work back. Specialists return handoffs. The orchestrator publishes the active task snapshot through the `session-checkpoint` writer, which checks the revision under a file lock. Completed and failed tasks stay in their own contracts.
 
 Session journals are historical records, not the current source of truth. Current source code, approved architecture/ADRs, task contracts, and `state.json` must be reconciled when they disagree. Never store credentials, access tokens, private keys, or other secrets in project memory.
 

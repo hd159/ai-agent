@@ -64,7 +64,7 @@ The installer uses explicit managed markers in merged root instruction files for
 
 All runtimes use the same .agent-ecosystem project-memory contracts. A runtime adapter changes only where instructions, profiles, and skills are placed; it does not fork the memory schema.
 
-The Team Orchestrator remains the single writer of execution/state.json. Specialists return task handoffs. Parallel tasks must have disjoint owned paths or an explicit integration owner. Agents must reconcile current source, task state, decisions, and verification evidence before resuming.
+The Team Orchestrator publishes the active execution snapshot using the writer bundled with `session-checkpoint`. Specialists return task handoffs. Parallel tasks must have disjoint owned paths or an explicit integration owner. Agents reconcile current source, task state, decisions, and verification evidence before resuming.
 
 ## Capability and security model
 

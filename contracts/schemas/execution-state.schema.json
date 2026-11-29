@@ -12,6 +12,23 @@
     "last_checkpoint_at",
     "tasks"
   ],
+  "if": {
+    "required": ["schema_version"],
+    "properties": { "schema_version": { "const": "1.1.0" } }
+  },
+  "then": {
+    "properties": {
+      "tasks": {
+        "items": {
+          "properties": {
+            "status": {
+              "enum": ["pending", "blocked", "ready_for_dispatch", "dispatched", "in_progress", "in_review"]
+            }
+          }
+        }
+      }
+    }
+  },
   "properties": {
     "schema_version": { "type": "string" },
     "project_id": { "type": "string" },

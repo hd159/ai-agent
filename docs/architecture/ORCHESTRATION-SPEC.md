@@ -73,7 +73,7 @@ Tasks can run in parallel when:
 
 Default maximum parallel specialists in the SaaS MVP preset: 3. Increase only when the project and runtime can support it.
 
-The Team Orchestrator is the single writer of the shared execution snapshot. Specialists update their owned task artifacts and return handoffs; the orchestrator reconciles those handoffs into state.json to prevent lost updates.
+Specialists update their owned task artifacts and return handoffs. The Team Orchestrator publishes the shared execution snapshot through the `session-checkpoint` writer, which checks the latest revision under a file lock.
 
 ## 5. Handoff protocol
 
@@ -107,6 +107,6 @@ For an existing project, the orchestrator must:
 
 For meaningful work, it must checkpoint after task outcomes and before returning control. A checkpoint updates task records, state.json, and a new append-only session journal. Decisions and architecture changes are recorded when made, not reconstructed only at the end.
 
-The session journal is history; state.json is the current dashboard; task contracts are the detailed execution records. The orchestrator is the single writer of shared state. Do not rely on a guaranteed host shutdown hook.
+Session journals preserve history. `state.json` summarizes active work, and task contracts preserve detailed records for every status. The orchestrator checkpoints at explicit milestones and before handing back control.
 
 See [Persistent Project Memory](PERSISTENT-PROJECT-MEMORY.md) for file layout, source-of-truth rules, recovery, concurrency, and security policy.

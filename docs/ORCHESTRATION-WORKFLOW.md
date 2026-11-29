@@ -4,7 +4,7 @@ This document defines how Team Orchestrator turns a user request into bounded sp
 
 ## 1. Operating principles
 
-1. One coordinator: Team Orchestrator owns the overall plan and is the single writer of execution/state.json.
+1. Team Orchestrator owns the overall plan and publishes the active task snapshot through `session-checkpoint`.
 2. One task owner: every task has one accountable specialist.
 3. Explicit contracts: scope, exclusions, dependencies, owned paths, acceptance criteria, and verification are mandatory.
 4. Dependency-aware parallelism: dispatch only tasks whose inputs and dependencies are ready.
@@ -146,7 +146,7 @@ A specialist handoff should include:
 - Evidence references.
 - Risks, blockers, and next action.
 
-A specialist must not overwrite the shared state.json. It returns a handoff; Orchestrator reconciles the shared state.
+A specialist returns a handoff. The orchestrator reconciles shared state with the checkpoint writer's revision check.
 
 ## 9. Integration and review
 
@@ -164,7 +164,7 @@ QA independently verifies the implementation. Architecture reviews cross-module 
 
 At meaningful task boundaries and before returning control:
 1. Update the task contract with status and evidence.
-2. Reconcile execution/state.json.
+2. Publish `execution/state.json` with the writer in `session-checkpoint`. Completed and failed tasks stay in their contracts.
 3. Record blockers, decisions, and next actions.
 4. Create a new dated file in execution/sessions/.
 5. Read the state and journal back to verify persistence.

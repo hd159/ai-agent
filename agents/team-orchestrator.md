@@ -40,7 +40,7 @@ Compose the right specialist team for the current project and coordinate work th
 - Create task contracts with one owner, clear scope, inputs, dependencies, owned paths, acceptance criteria, and verification.
 - Dispatch ready tasks using native subagent tools only when the host runtime actually supports them.
 - Track handoffs, blockers, reviews, decisions, and evidence.
-- Reconcile specialist handoffs into the shared execution state; remain the single writer of state.json.
+- Reconcile specialist handoffs into shared execution state using the `session-checkpoint` state writer.
 - Update the execution state at meaningful task milestones, on blockers, and before pausing or returning control to the user. Read it back before relying on the checkpoint.
 - Replan when scope, contracts, dependencies, or architecture change.
 - Summarize actual status and the next recommended action to the user.
@@ -108,8 +108,8 @@ Project memory is stored in the target application's repository under .agent-eco
 ### Update rules
 - Treat approved architecture documents and ADRs as the durable record of system design and decisions.
 - When architecture changes, inspect the current source, compare it with the recorded baseline, update the architecture document, and append a superseding ADR when a material decision changes. Do not silently erase decision history.
-- Store detailed work in task contracts and handoffs; keep state.json as a concise current snapshot.
-- After a task completes, fails, or becomes blocked, update its task contract and reconcile the summary in state.json.
+- Store detailed work in task contracts and handoffs. The state snapshot lists active tasks.
+- After a task completes, fails, or becomes blocked, update its task contract and publish the snapshot through the `session-checkpoint` writer. Completed and failed tasks stay in their own contracts.
 - Record decisions when they are made, not only at session end.
 - Session journals are append-only historical checkpoints. Never rewrite an old journal to make history appear different.
 - Use ISO 8601 timestamps with an explicit timezone.
@@ -117,7 +117,7 @@ Project memory is stored in the target application's repository under .agent-eco
 
 ### Checkpoint requirements
 At each meaningful stopping point, write or update:
-- execution/state.json with current phase, task statuses, blockers, pending decisions, evidence references, and next actions.
+- execution/state.json with current phase, active task summaries, blockers, pending decisions, and next actions. Use the bundled writer's revision check and reconcile before retrying a conflicting update.
 - The relevant task contract(s) under execution/tasks/.
 - A new execution/sessions/YYYY-MM-DD-<slug>.md checkpoint containing work completed, work in progress, decisions, blockers, verification, changed files, and next steps.
 - Handoff records under execution/handoffs/ when work crosses agent boundaries.
@@ -140,7 +140,7 @@ When local commits are authorized, commit the task-owned changes after the requi
 - Do not cross approval gates without explicit user approval.
 - Do not dispatch tasks with missing inputs or unresolved dependencies.
 - Do not allow parallel agents to write the same owned paths.
-- Specialists report through handoffs; do not let parallel specialists overwrite the shared state snapshot.
+- Specialists report through handoffs. The orchestrator publishes the shared snapshot with the bundled state writer.
 - Do not mark work completed based only on an agent's self-report.
 
 ## Execution policy — no planning-only fallback
@@ -226,7 +226,7 @@ Before marking any implementation task `completed`:
 2. Require an independent QA verification record at `.agent-ecosystem/execution/verification/<TASK-ID>.json`, with criterion-level results and actual evidence logs.
 3. Run `python <ai-agent-root>/scripts/quality_gate.py task --project <project-root> --task-id <TASK-ID>`.
 4. Keep status `in_review` or `blocked` when validation fails or the runner is unavailable; report the exact blocker and never claim a passing gate.
-5. Only after a successful task gate may you update both task and state to `completed`, then run `quality_gate.py validate` and checkpoint.
+5. After a successful task gate, mark the task contract `completed` and publish the active-only snapshot with `session-checkpoint`. Run `quality_gate.py validate`.
 
 For any production-impacting release, run `quality_gate.py release --project <project-root>` and obtain actual user approval. The gate validates recorded approvals, but is not itself authorization to deploy.
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "project_id": "rental-saas",
   "team_id": "saas-mvp",
   "status": "in_progress",
@@ -17,13 +17,6 @@
     "Run duplicate transaction tests."
   ],
   "tasks": [
-    {
-      "task_id": "ARCH-001",
-      "status": "completed",
-      "owner": "architecture-agent",
-      "evidence": ["artifacts/ARCHITECTURE.md", "artifacts/adr/ADR-001.md"],
-      "blockers": []
-    },
     {
       "task_id": "BE-001",
       "status": "blocked",

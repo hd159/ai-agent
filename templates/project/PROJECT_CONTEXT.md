@@ -38,5 +38,5 @@ Define observable outcomes.
 - Keep stable project facts here.
 - Put architecture detail in artifacts/ARCHITECTURE.md.
 - Put material technical decisions in artifacts/adr/.
-- Put current task status in execution/state.json and detailed task contracts.
+- Record task status in each contract. Use `session-checkpoint` to publish the active task summary in `execution/state.json`.
 - Never store credentials, tokens, passwords, private keys, or other secrets.

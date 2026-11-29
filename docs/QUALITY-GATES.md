@@ -5,6 +5,7 @@ This is a **generic** validation layer for applications that use the AI Agent Ec
 ## What is enforced?
 
 - JSON Schema validation for `team.json`, `plan.json`, `state.json`, every `tasks/*.json`, JSON handoffs, and the independent task verification report.
+- Active task summaries must agree with their contracts. With state schema `1.1.0`, completed and failed tasks are read from their task files for dependency, evidence, and release checks.
 - Unique task IDs, dependency existence, dependency cycle detection, and task/state status and owner agreement.
 - Every `completed` task has an independent QA report with results for **all** its acceptance criteria.
 - Passing checks have non-empty evidence files; executable checks specify a real command and exit code 0.

@@ -20,6 +20,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "contracts" / "schemas"
+TERMINAL_TASK_STATUSES = {"completed", "failed"}
 
 
 class Gate:
@@ -84,12 +85,13 @@ class Gate:
         for task_id, task in tasks.items():
             snap = state_tasks.get(task_id)
             if snap is None:
-                self.error(f"Task {task_id} missing from state.json")
-                continue
-            if snap.get("status") != task.get("status"):
-                self.error(f"Task {task_id}: state status {snap.get('status')} != contract status {task.get('status')}")
-            if snap.get("owner") not in (None, task.get("owner")):
-                self.error(f"Task {task_id}: state owner does not match contract owner")
+                if task.get("status") not in TERMINAL_TASK_STATUSES:
+                    self.error(f"Active task {task_id} missing from state.json")
+            else:
+                if snap.get("status") != task.get("status"):
+                    self.error(f"Task {task_id}: state status {snap.get('status')} != contract status {task.get('status')}")
+                if snap.get("owner") not in (None, task.get("owner")):
+                    self.error(f"Task {task_id}: state owner does not match contract owner")
             for dep in task.get("dependencies", []):
                 if dep not in tasks:
                     self.error(f"Task {task_id}: missing dependency {dep}")

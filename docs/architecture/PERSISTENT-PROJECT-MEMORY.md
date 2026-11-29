@@ -17,7 +17,7 @@ Use three complementary persistence layers:
 | Layer | Purpose | Canonical artifacts |
 |---|---|---|
 | Project memory | Stable knowledge and approved design | PROJECT_CONTEXT.md, architecture documents, ADRs |
-| Execution state | Current work snapshot | execution/state.json, execution/plan.json, task contracts |
+| Execution state | Current snapshot and task records | execution/state.json, execution/plan.json, task contracts |
 | Session journal | Historical activity and resume notes | execution/sessions/*.md, handoffs |
 
 No separate database is required for a single project in one Git repository. Git supplies history, diffs, and recovery when the project memory files are committed.
@@ -48,7 +48,7 @@ When records disagree, do not silently overwrite one with another.
 1. Current source code and reproducible checks establish what is implemented now.
 2. Approved architecture documents and ADRs establish intended design and approved decisions.
 3. Task contracts establish scope, owner, acceptance criteria, and detailed task evidence.
-4. state.json is the concise current execution dashboard and must be reconciled against task contracts.
+4. `state.json` summarizes active tasks and project-level progress. Completed and failed tasks keep their history and evidence in their task contracts and related journals.
 5. plan.json describes intended phases and approval gates; it does not prove work was completed.
 6. Session journals are append-only historical records. They explain what happened, but do not override newer source evidence or current state.
 
@@ -89,7 +89,9 @@ Do not rely on an assumed runtime shutdown hook. Checkpointing is an explicit ac
 
 ## 7. Concurrency
 
-The Team Orchestrator is the single writer of state.json and plan.json. Specialist agents own bounded task files and return handoffs. The orchestrator reviews handoffs and reconciles the shared snapshot, avoiding concurrent lost updates.
+Specialists work on their owned task files and return handoffs. The Team Orchestrator publishes `state.json` through the [session checkpoint writer](../../skills/session-checkpoint/SKILL.md). The writer checks the expected revision while holding the local `.state.lock` file, then atomically replaces the snapshot. If another chat has published a newer revision, read it and reconcile before retrying. Keep `.state.lock` local and leave it in place for subsequent writers.
+
+The first successful update of a legacy snapshot upgrades it to schema `1.1.0` and rebuilds the task list from `execution/tasks/*.json`. It retains all existing task contracts. The quality gate still uses those contracts for dependencies, completed-task evidence, and release readiness. The lock coordinates writers using the same checkout and state writer.
 
 Session journals are append-only. Use unique date-and-slug names; if a name already exists, choose a new suffix rather than overwrite history.
 

@@ -5,7 +5,7 @@ The Team Orchestrator stores plans, current execution state, task contracts, han
 ## Persistence layers
 
 - Project memory: PROJECT_CONTEXT.md, architecture documents, and ADRs describe durable project knowledge and approved decisions.
-- Execution state: state.json is the concise current snapshot. plan.json describes phases and approval gates. Detailed task contracts live in tasks/.
+- `state.json` summarizes active work. `plan.json` describes phases and approval gates. `tasks/` keeps the detailed contracts for all tasks, including completed and failed work.
 - Session journal: sessions/ contains append-only records of work performed, decisions, blockers, verification, and next actions.
 
 ## Startup / resume
@@ -14,9 +14,9 @@ Before continuing existing work, read PROJECT_CONTEXT.md, team.json, state.json,
 
 ## Checkpoint
 
-Update state.json after a task completes, fails, or becomes blocked, and before returning control. Create a new dated session journal; never overwrite an older journal. Read back the files after writing them.
+Use `session-checkpoint` after a task completes, fails, or becomes blocked and before returning control. Publish the snapshot with the skill's state writer, create a new dated journal, and read back both records.
 
-The Team Orchestrator is the single writer of state.json. Specialists provide handoffs; they must not concurrently overwrite the shared state snapshot.
+The Team Orchestrator provides the revision it read to the state writer. If another chat updated state in the meantime, reconcile and retry from the latest revision. Keep the `.state.lock` file local. Specialists provide handoffs to the orchestrator.
 
 ## Evidence and privacy
 

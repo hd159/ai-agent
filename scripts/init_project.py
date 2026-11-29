@@ -50,7 +50,8 @@ def copy_tree(source: Path, target: Path) -> None:
 
 
 def write_json(path: Path, payload: dict) -> None:
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with path.open("x", encoding="utf-8") as output:
+        output.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
 
 def main() -> int:
@@ -122,7 +123,7 @@ def main() -> int:
         "approval_gates": approval_gates,
     }
     state = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "project_id": project_id,
         "team_id": args.team,
         "status": "planning",

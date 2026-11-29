@@ -110,6 +110,40 @@ class QualityGateTests(unittest.TestCase):
         self.assertEqual(self.check("validate"), [])
         self.assertEqual(self.check("release"), [])
 
+    def test_completed_task_outside_active_state_still_passes_all_gates(self):
+        self.state.update(schema_version="1.1.0", tasks=[])
+        save(self.exe / "state.json", self.state)
+        self.assertEqual(self.check(), [])
+        self.assertEqual(self.check("validate"), [])
+        self.assertEqual(self.check("release"), [])
+
+    def test_completed_task_outside_active_state_still_needs_evidence_and_dependencies(self):
+        self.state.update(schema_version="1.1.0", tasks=[])
+        save(self.exe / "state.json", self.state)
+        self.task["dependencies"] = ["ARCH-099"]
+        save(self.exe / "tasks/BE-001.json", self.task)
+        (self.exe / "verification/BE-001.json").unlink()
+        errors = self.check("validate")
+        self.assertTrue(any("missing dependency ARCH-099" in error for error in errors))
+        self.assertTrue(any("Missing" in error and "BE-001.json" in error for error in errors))
+
+    def test_active_state_rejects_terminal_summary(self):
+        self.state["schema_version"] = "1.1.0"
+        save(self.exe / "state.json", self.state)
+        self.assertTrue(any("state.json" in error for error in self.check("validate")))
+
+    def test_missing_active_task_still_fails_and_failed_task_still_blocks_release(self):
+        self.state.update(schema_version="1.1.0", tasks=[])
+        save(self.exe / "state.json", self.state)
+        self.task["status"] = "blocked"
+        save(self.exe / "tasks/BE-001.json", self.task)
+        self.assertTrue(any("missing from state.json" in error for error in self.check("validate")))
+
+        self.task["status"] = "failed"
+        save(self.exe / "tasks/BE-001.json", self.task)
+        self.assertEqual(self.check("validate"), [])
+        self.assertTrue(any("BE-001 is not completed" in error for error in self.check("release")))
+
     def test_missing_evidence_fails(self):
         (self.exe / "verification/BE-001.json").unlink()
         self.assertTrue(any("Missing" in e for e in self.check("validate")))

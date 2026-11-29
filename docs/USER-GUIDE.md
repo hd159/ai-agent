@@ -162,13 +162,13 @@ Project memory lives in the application's repository:
 - team.json: selected team and workflow policy.
 - artifacts/: architecture, ADR, product, and delivery documents.
 - plan.json: phases and approval gates.
-- state.json: concise current status and next actions.
+- `state.json` summarizes active tasks and next actions. Completed and failed task records stay in `tasks/`.
 - tasks/: detailed task contracts.
 - handoffs/: specialist results and evidence.
 - sessions/: append-only session checkpoints.
 - decisions/: decision log and references.
 
-At meaningful task boundaries and before handing control back, Orchestrator must update the affected task, reconcile state.json, create a dated session journal, and read the files back. Never store credentials, tokens, private keys, or secrets in project memory.
+At meaningful task boundaries and before handing control back, Orchestrator updates the task contract and uses `session-checkpoint` to publish the active snapshot with a revision check and record a dated journal. Keep credentials, tokens, and private keys out of project memory.
 
 ## 11. Agent tools and permissions
 
