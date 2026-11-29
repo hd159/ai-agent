@@ -16,7 +16,7 @@ except ModuleNotFoundError:
     except ImportError:
         tomllib = None
 
-from adapter_support import ADAPTERS, LAYOUTS, ROOT, build_all_adapters
+from adapter_support import ADAPTERS, COPILOT_ROLE_SKILL, LAYOUTS, LEGACY_COPILOT_AGENTS, ROOT, build_all_adapters
 
 
 def _frontmatter(text: str) -> tuple[str, str, str]:
@@ -37,7 +37,7 @@ def _frontmatter(text: str) -> tuple[str, str, str]:
 
 def validate(root: Path = ROOT) -> tuple[list[str], dict]:
     errors = []
-    stats = {"adapters": 0, "agents_per_adapter": 0, "skills_per_adapter": 0}
+    stats = {"adapters": 0, "agents_per_adapter": {}, "skills_per_adapter": 0}
     policy = json.loads((root / "contracts/agent-tool-policy.json").read_text(encoding="utf-8"))
     platform_contract = json.loads((root / "contracts/platform-adapters.json").read_text(encoding="utf-8"))
     catalog = json.loads((root / "ecosystem.json").read_text(encoding="utf-8"))
@@ -52,7 +52,8 @@ def validate(root: Path = ROOT) -> tuple[list[str], dict]:
             errors.append(f"{adapter}: platform-adapters.json version mismatch")
         if declared.get("instructions_file") != layout["instructions"]:
             errors.append(f"{adapter}: platform-adapters.json instructions path mismatch")
-        if declared.get("agent_directory", "").rstrip("/") != layout["agents"]:
+        agent_directory = declared.get("agent_directory")
+        if (agent_directory.rstrip("/") if agent_directory else None) != layout["agents"]:
             errors.append(f"{adapter}: platform-adapters.json agent directory mismatch")
         if declared.get("skill_directory", "").rstrip("/") != layout["skills"]:
             errors.append(f"{adapter}: platform-adapters.json skill directory mismatch")
@@ -71,6 +72,7 @@ def validate(root: Path = ROOT) -> tuple[list[str], dict]:
         for adapter in ADAPTERS:
             stats["adapters"] += 1
             layout = LAYOUTS[adapter]
+            native_agents = expected_agents if layout["agents"] else set()
             bundle = output / adapter
             manifest_path = bundle / "adapter.json"
             if not manifest_path.is_file():
@@ -79,7 +81,7 @@ def validate(root: Path = ROOT) -> tuple[list[str], dict]:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             if manifest.get("adapter") != adapter:
                 errors.append(f"{adapter}: adapter manifest identity mismatch")
-            if set(manifest.get("agents", [])) != expected_agents:
+            if set(manifest.get("agents", [])) != native_agents:
                 errors.append(f"{adapter}: manifest agent inventory mismatch")
             if set(manifest.get("skills", [])) != expected_skills:
                 errors.append(f"{adapter}: manifest skill inventory mismatch")
@@ -92,6 +94,8 @@ def validate(root: Path = ROOT) -> tuple[list[str], dict]:
                 for required in ("Universal Agent Constitution", "Persistent project memory", "capability-smoke-test"):
                     if required not in content:
                         errors.append(f"{adapter}: instructions missing {required}")
+                if adapter == "copilot" and COPILOT_ROLE_SKILL not in content:
+                    errors.append(f"{adapter}: instructions must load the role dispatch skill")
                 if adapter == "cursor":
                     if not content.startswith("---\n"):
                         errors.append("cursor: native MDC rule must begin with YAML frontmatter")
@@ -102,12 +106,16 @@ def validate(root: Path = ROOT) -> tuple[list[str], dict]:
                     if content.count("\n---\n") < 1:
                         errors.append("cursor: MDC rule frontmatter is not closed")
 
-            agent_dir = bundle / layout["agents"]
-            agent_files = list(agent_dir.glob(f"*{layout['extension']}")) if agent_dir.is_dir() else []
-            names = {path.name.removesuffix(layout["extension"]) for path in agent_files}
-            if names != expected_agents:
+            agent_files = []
+            if layout["agents"]:
+                agent_files = list((bundle / layout["agents"]).glob(f"*{layout['extension']}"))
+            elif (bundle / LEGACY_COPILOT_AGENTS).exists():
+                errors.append(f"{adapter}: legacy profile directory in skills-only adapter")
+            extension = layout.get("extension", "")
+            names = {path.name.removesuffix(extension) for path in agent_files}
+            if names != native_agents:
                 errors.append(f"{adapter}: native agent profile inventory mismatch")
-            stats["agents_per_adapter"] = len(agent_files)
+            stats["agents_per_adapter"][adapter] = len(agent_files)
 
             for path in agent_files:
                 text = path.read_text(encoding="utf-8")
@@ -132,8 +140,6 @@ def validate(root: Path = ROOT) -> tuple[list[str], dict]:
                         continue
                     if name != path.name.removesuffix(layout["extension"]) or not description:
                         errors.append(f"{path.relative_to(bundle)}: invalid native agent frontmatter")
-                    if adapter == "copilot" and "include-custom-instructions: true" not in text:
-                        errors.append(f"{path.relative_to(bundle)}: Copilot subagents must include repository custom instructions")
                 if not body.strip():
                     errors.append(f"{path.relative_to(bundle)}: empty native agent instructions")
                 if "commandExecutionPolicy:" in text or "inheritCustomizations:" in text:
@@ -169,7 +175,7 @@ def main() -> int:
         return 1
     print(
         f"ADAPTER VALIDATION PASSED: {stats['adapters']} adapters, "
-        f"{stats['agents_per_adapter']} agents and {stats['skills_per_adapter']} skills per adapter"
+        f"profile counts {stats['agents_per_adapter']}, {stats['skills_per_adapter']} skills per adapter"
     )
     print("Static validation only; host runtime permissions and delegation require live smoke tests.")
     return 0

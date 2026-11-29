@@ -6,7 +6,7 @@ AI Agent Ecosystem 0.4.0 has one canonical source repository, one generated root
 |---|---|---|---|
 | Antigravity 0.3.2 | Plugin rules | Plugin agents | Plugin skills |
 | Codex local clients 0.4.0 | AGENTS.md | .codex/agents/*.toml | .agents/skills |
-| GitHub Copilot 0.4.0 | .github/copilot-instructions.md | .github/agents/*.agent.md | .github/skills |
+| GitHub Copilot 0.4.0 | .github/copilot-instructions.md | Built-in subagents with role prompts | .github/skills |
 | Claude Code 0.4.0 | CLAUDE.md | .claude/agents/*.md | .claude/skills |
 | Cursor 0.4.0 | .cursor/rules/ai-agent-ecosystem.mdc | .cursor/agents/*.md | .cursor/skills |
 
@@ -20,7 +20,7 @@ All marketplace catalogs resolve the canonical root bundle using `"source": "./"
 
 - Claude Code: `.claude-plugin/marketplace.json`
 - Codex core-plugins: reuses `.claude-plugin/marketplace.json` and root `.codex-plugin/plugin.json`
-- GitHub Copilot CLI: reuses `.claude-plugin/marketplace.json` and loads `.plugin/plugin.json` with `.github/agents/` profiles and root skills
+- GitHub Copilot CLI reuses `.claude-plugin/marketplace.json` and loads `.plugin/plugin.json` with root skills and a role dispatch bootstrap.
 - Cursor: `.cursor-plugin/marketplace.json`
 - Antigravity: root `plugin.json`
 

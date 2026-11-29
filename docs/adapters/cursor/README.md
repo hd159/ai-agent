@@ -30,7 +30,7 @@ alwaysApply: true
 ---
 ~~~
 
-Each custom subagent uses Markdown YAML frontmatter with `name` and `description`, followed by the canonical role instructions. All 19 shared skills are installed into `.cursor/skills/`, Cursor's native project skill directory.
+Each custom subagent uses Markdown YAML frontmatter with `name` and `description`, followed by the canonical role instructions. The shared skills are installed into `.cursor/skills/`, Cursor's native project skill directory.
 
 ## Install into a project
 
@@ -71,7 +71,7 @@ Cursor Agent Skills are available from `.cursor/skills/` and can be invoked by s
 Open the target project in Cursor and start a fresh Agent session. Confirm:
 1. `ai-agent-ecosystem.mdc` appears as an always-applied project rule.
 2. The seven custom agents are discoverable under `.cursor/agents/`.
-3. The 19 skills are discoverable under `.cursor/skills/`.
+3. Shared skills are discoverable under `.cursor/skills/`.
 4. The `capability-smoke-test` skill verifies read, write, shell, MCP, and delegation separately.
 
 Generated profiles do not grant tool access or bypass Cursor's permissions, sandboxing, approval prompts, or organization policies. Static validation is not proof of live runtime execution.

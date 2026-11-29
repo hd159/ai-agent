@@ -18,22 +18,22 @@ class RootSharedMarketplaceTests(unittest.TestCase):
     def test_all_marketplace_manifests_validate(self):
         self.assertEqual(validate_marketplaces(ROOT), [])
 
-    def test_root_bundle_has_seven_agents_nineteen_skills_and_shared_rules(self):
+    def test_root_bundle_has_seven_agents_twenty_skills_and_shared_rules(self):
         self.assertEqual(len(list((ROOT / "agents").glob("*.md"))), 7)
-        self.assertEqual(len(list((ROOT / "skills").glob("*/SKILL.md"))), 19)
+        self.assertEqual(len(list((ROOT / "skills").glob("*/SKILL.md"))), 20)
         self.assertTrue((ROOT / "rules/AGENTS.md").is_file())
         self.assertTrue((ROOT / "rules/ai-agent-constitution.mdc").is_file())
 
-    def test_builder_generates_native_copilot_profiles_and_one_shared_skills_directory(self):
+    def test_builder_preserves_shared_agents_and_bootstraps_copilot_role_dispatch(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             build_root_bundle(output)
 
             self.assertEqual(len(list((output / "agents").glob("*.md"))), 7)
-            self.assertEqual(len(list((output / "skills").glob("*/SKILL.md"))), 19)
+            self.assertEqual(len(list((output / "skills").glob("*/SKILL.md"))), 20)
             self.assertEqual(
                 {path.relative_to(output) for path in output.rglob("agents") if path.is_dir()},
-                {Path("agents"), Path(".github/agents")},
+                {Path("agents")},
             )
             self.assertEqual(
                 [path.relative_to(output) for path in output.rglob("skills") if path.is_dir()],
@@ -51,12 +51,12 @@ class RootSharedMarketplaceTests(unittest.TestCase):
 
             copilot_manifest = json.loads((output / ".plugin/plugin.json").read_text(encoding="utf-8"))
             self.assertEqual(copilot_manifest["name"], "ai-agent-ecosystem")
-            self.assertEqual(copilot_manifest["agents"], "./.github/agents/")
+            self.assertEqual(copilot_manifest["agents"], [])
             self.assertEqual(copilot_manifest["skills"], "./skills/")
-            profiles = list((output / copilot_manifest["agents"]).glob("*.agent.md"))
-            self.assertEqual(len(profiles), 7)
-            for profile in profiles:
-                self.assertIn("include-custom-instructions: true", profile.read_text(encoding="utf-8"))
+            hook = copilot_manifest["hooks"]["sessionStart"][0]
+            for shell in ("bash", "powershell"):
+                self.assertIn("copilot-role-dispatch", hook[shell])
+            self.assertTrue((output / "skills/copilot-role-dispatch/references/roles.md").is_file())
 
     def test_no_codex_or_marketplace_component_mirror_exists(self):
         self.assertFalse((ROOT / "plugins").exists())

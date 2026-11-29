@@ -42,19 +42,13 @@
       "status": "supported",
       "surfaces": [
         "GitHub Copilot CLI",
-        "VS Code agent mode",
-        "GitHub.com custom agent assignment (no subagent delegation)"
+        "Supported VS Code agent modes"
       ],
       "instructions_file": ".github/copilot-instructions.md",
-      "agent_directory": ".github/agents/",
-      "agent_extension": ".agent.md",
-      "agent_frontmatter": [
-        "name",
-        "description",
-        "include-custom-instructions"
-      ],
+      "agent_directory": null,
+      "role_skill": "copilot-role-dispatch",
       "skill_directory": ".github/skills/",
-      "delegation": "Surface-dependent; probe the active Copilot host. GitHub.com custom agents do not imply subagent support."
+      "delegation": "Pass a bounded role prompt to Copilot CLI general-purpose. Verify the available native delegation on other Copilot surfaces."
     },
     "claude-code": {
       "version": "0.4.0",
@@ -119,10 +113,10 @@
       "manifest": ".plugin/plugin.json",
       "source": "./",
       "components": {
-        "agents": "./.github/agents/",
+        "agents": [],
         "skills": "./skills/"
       },
-      "metadata_directory_policy": "Reuse the Claude Code catalog and root skills, with native Copilot profiles under .github/agents/."
+      "metadata_directory_policy": "Reuse the Claude Code catalog and root skills. The Copilot manifest introduces the role dispatch skill at session startup."
     },
     "codex": {
       "catalog": ".claude-plugin/marketplace.json",

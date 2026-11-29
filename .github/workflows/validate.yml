@@ -41,7 +41,7 @@ jobs:
       - name: Build canonical root plugin bundle from modules
         run: python scripts/build_single_plugin.py
       - name: Verify generated root bundle is committed and synchronized
-        run: git diff --exit-code -- plugin.json .codex-plugin .plugin/plugin.json .github/agents agents skills rules
+        run: git diff --exit-code -- plugin.json .codex-plugin .plugin/plugin.json agents skills rules
       - name: Check canonical root plugin bundle
         run: python scripts/build_single_plugin.py --check
       - name: Build native adapters

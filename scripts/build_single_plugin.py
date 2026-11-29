@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import shutil
 import tempfile
 from pathlib import Path
 
-from adapter_support import LAYOUTS, write_agent_profiles
+from adapter_support import COPILOT_BOOTSTRAP, LEGACY_COPILOT_AGENTS
 
 ROOT = Path(__file__).resolve().parents[1]
-# Copilot uses native agent profiles and shares the root skills directory.
-COPILOT_AGENT_DIR = LAYOUTS["copilot"]["agents"]
-GENERATED = ("plugin.json", ".codex-plugin", ".plugin/plugin.json", COPILOT_AGENT_DIR, "agents", "skills", "rules")
+GENERATED = ("plugin.json", ".codex-plugin", ".plugin/plugin.json", "agents", "skills", "rules")
 
 
 def build(destination: Path) -> list[str]:
@@ -125,7 +124,7 @@ def build(destination: Path) -> list[str]:
         "skills": "./skills/",
         "interface": {
             "displayName": "AI Agent Ecosystem",
-            "shortDescription": "7 specialist agents and 19 reusable engineering skills",
+            "shortDescription": f"{agent_count} specialist agents and {skill_count} reusable engineering skills",
             "longDescription": "One canonical root bundle shared across Antigravity, Codex, Claude Code, Copilot CLI, and Cursor.",
             "developerName": "hd159",
             "category": "Developer Tools",
@@ -137,15 +136,22 @@ def build(destination: Path) -> list[str]:
         encoding="utf-8"
     )
 
-    copilot_agents = write_agent_profiles(ROOT, "copilot", destination)
+    bootstrap = json.dumps({"additionalContext": COPILOT_BOOTSTRAP})
     copilot_manifest = {
         "name": "ai-agent-ecosystem",
         "version": catalog["adapters"]["copilot"]["version"],
-        "description": "Specialist agents and reusable engineering skills for GitHub Copilot CLI.",
+        "description": "Engineering skills and role-based delegation for GitHub Copilot CLI.",
         "repository": catalog["repository"],
         "license": "MIT",
-        "agents": f"./{COPILOT_AGENT_DIR}/",
+        "agents": [],
         "skills": "./skills/",
+        "hooks": {
+            "sessionStart": [{
+                "type": "command",
+                "bash": "printf '%s\\n' " + shlex.quote(bootstrap),
+                "powershell": "'" + bootstrap.replace("'", "''") + "'",
+            }],
+        },
     }
     manifest_path = destination / ".plugin/plugin.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -156,7 +162,7 @@ def build(destination: Path) -> list[str]:
         f"skills={skill_count}",
         f"rules={rule_count} source rule + ai-agent-constitution.mdc",
         "Codex manifest=.codex-plugin/plugin.json",
-        f"Copilot manifest=.plugin/plugin.json, profiles={len(copilot_agents)}",
+        "Copilot manifest=.plugin/plugin.json, role dispatch skill",
     ]
 
 
@@ -187,6 +193,10 @@ def same_generated(temp: Path) -> list[str]:
         differences.append("obsolete directory exists: plugins/")
     if (ROOT / ".agents" / "plugins" / "marketplace.json").exists():
         differences.append("obsolete marketplace catalog exists: .agents/plugins/marketplace.json")
+    for profile in sorted((ROOT / LEGACY_COPILOT_AGENTS).glob("*.agent.md")):
+        agent = profile.name.removesuffix(".agent.md")
+        if (temp / "agents" / f"{agent}.md").is_file():
+            differences.append(f"obsolete generated Copilot profile: {profile.relative_to(ROOT)}")
     return differences
 
 

@@ -20,13 +20,13 @@ The adapter builder reads the canonical agent frontmatter, removes only the Anti
 |---|---|---|---|
 | Antigravity | Plugin rules and agent prompts | agents/*.md | skills/*/SKILL.md |
 | Codex local clients (CLI, desktop app, IDE extension) | AGENTS.md | .codex/agents/*.toml | .agents/skills/*/SKILL.md |
-| Copilot CLI / supported VS Code agent mode / GitHub.com custom agent assignment (no subagent delegation) | .github/copilot-instructions.md | .github/agents/*.agent.md | .github/skills/*/SKILL.md |
+| Copilot CLI / supported VS Code agent modes | .github/copilot-instructions.md | Built-in subagents with role prompts | .github/skills/*/SKILL.md |
 | Claude Code CLI | CLAUDE.md | .claude/agents/*.md | .claude/skills/*/SKILL.md |
 | Cursor Editor / CLI / Cloud Agents | .cursor/rules/ai-agent-ecosystem.mdc | .cursor/agents/*.md | .cursor/skills/*/SKILL.md |
 
-Codex TOML uses name, description, and developer_instructions. Copilot profiles use native Markdown frontmatter with name, description, and include-custom-instructions: true so Copilot subagents load repository instructions; Claude profiles use name and description. Tool restrictions are omitted from non-Antigravity profiles so each runtime applies its own configured tool and permission policy. Copilot skills use .github/skills to keep adapter-owned skill files isolated when Codex and Copilot are both installed in the same project. Cursor uses .cursor/skills and Markdown subagent profiles in .cursor/agents. Its always-applied project rule is an MDC file with description and alwaysApply: true. The rule is installed as an exclusively managed file rather than merged with user content, because MDC frontmatter must remain at the beginning of the file.
+Codex TOML uses name, description, and developer_instructions. Claude profiles use name and description. Each runtime applies its configured tool and permission policy. The Copilot adapter installs the role dispatch skill under `.github/skills` and the shared constitution in `.github/copilot-instructions.md`. Cursor uses `.cursor/skills` and Markdown subagent profiles in `.cursor/agents`. Its always-applied MDC rule is installed as an exclusively managed file so the frontmatter remains at the beginning.
 
-Copilot support is surface-dependent. Custom-agent and skill support does not imply subagent support on every surface; the current feature matrix does not list subagents for GitHub.com. The generated adapter supports Copilot CLI and supported VS Code agent mode with native delegation where enabled. On GitHub.com, the same profile and skills can be selected for custom-agent execution, but it cannot orchestrate native subagents there.
+Copilot CLI uses `general-purpose`, which receives repository instructions and accepts a scoped role prompt. The workflow checks native delegation on other surfaces before dispatch.
 
 ## Build and validate
 

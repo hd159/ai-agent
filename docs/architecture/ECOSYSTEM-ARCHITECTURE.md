@@ -149,7 +149,7 @@ The ecosystem uses one canonical repository. The existing Antigravity plugin rem
 
 The native adapter builder generates:
 - Codex CLI: AGENTS.md, .codex/agents/*.toml, and .agents/skills/.
-- GitHub Copilot CLI / supported VS Code agent mode: .github/copilot-instructions.md, .github/agents/*.agent.md, and .github/skills/.
+- GitHub Copilot CLI and supported VS Code agent modes use `.github/copilot-instructions.md` and `.github/skills/` with native subagent role prompts.
 - Claude Code CLI: CLAUDE.md, .claude/agents/*.md, and .claude/skills/.
 - Cursor: .cursor/rules/ai-agent-ecosystem.mdc, .cursor/agents/*.md, and .cursor/skills/.
 

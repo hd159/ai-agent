@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from build_single_plugin import COPILOT_AGENT_DIR
+from adapter_support import COPILOT_ROLE_SKILL, LEGACY_COPILOT_AGENTS
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_COMPONENTS = {"agents": "./agents/", "skills": "./skills/", "rules": "./rules/"}
@@ -95,10 +95,19 @@ def validate(root: Path = ROOT) -> list[str]:
         errors.append(f"{copilot_manifest_path}: name must be ai-agent-ecosystem")
     if copilot_manifest.get("version") != version:
         errors.append(f"{copilot_manifest_path}: version must match ecosystem.json ({version})")
-    if copilot_manifest.get("agents") != f"./{COPILOT_AGENT_DIR}/":
-        errors.append(f"{copilot_manifest_path}: agents must resolve to ./{COPILOT_AGENT_DIR}/")
+    if copilot_manifest.get("agents") != []:
+        errors.append(f"{copilot_manifest_path}: agents must be an empty list to suppress profile discovery")
     if copilot_manifest.get("skills") != ROOT_COMPONENTS["skills"]:
         errors.append(f"{copilot_manifest_path}: skills must resolve to ./skills/")
+    hooks = copilot_manifest.get("hooks")
+    startup = hooks.get("sessionStart") if isinstance(hooks, dict) else None
+    if not isinstance(startup, list) or not any(
+        isinstance(command, dict)
+        and command.get("type") == "command"
+        and all(COPILOT_ROLE_SKILL in str(command.get(shell, "")) for shell in ("bash", "powershell"))
+        for command in startup
+    ):
+        errors.append(f"{copilot_manifest_path}: SessionStart must introduce the role dispatch skill on both shells")
 
     # All hidden plugin directories contain manifests only. The Codex marketplace
     # intentionally reuses .claude-plugin/marketplace.json; no .agents catalog
@@ -129,9 +138,9 @@ def validate(root: Path = ROOT) -> list[str]:
     
     # Verify the root bundle is generated from canonical module sources.
     expected_agents = set(load("contracts/agent-tool-policy.json").get("agents", []))
-    copilot_agents = (root / COPILOT_AGENT_DIR).glob("*.agent.md")
-    if {path.name.removesuffix(".agent.md") for path in copilot_agents} != expected_agents:
-        errors.append(f"{COPILOT_AGENT_DIR}: Copilot profile inventory does not match agent-tool-policy.json")
+    for path in (root / LEGACY_COPILOT_AGENTS).glob("*.agent.md"):
+        if path.name.removesuffix(".agent.md") in expected_agents:
+            errors.append(f"{path.relative_to(root)}: obsolete generated Copilot profile")
 
     root_agent_files = sorted((root / "agents").glob("*.md"))
     if {path.stem for path in root_agent_files} != expected_agents:
@@ -178,7 +187,7 @@ def main() -> int:
             print("ERROR:", error)
         return 1
     print("MARKETPLACE VALIDATION PASSED: Codex, Claude Code, Copilot CLI, and Cursor share the root bundle")
-    print("Root components: 7 agents, 19 skills, AGENTS.md, and ai-agent-constitution.mdc")
+    print("Root components: shared agents, skills, AGENTS.md, and ai-agent-constitution.mdc")
     print("No plugins/ mirror or .agents/plugins marketplace catalog")
     return 0
 

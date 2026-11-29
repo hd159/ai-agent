@@ -37,15 +37,15 @@ class AdapterBuildTests(unittest.TestCase):
     def test_builds_all_native_adapters(self):
         results = build_all_adapters(ROOT, self.output)
         self.assertEqual([item["adapter"] for item in results], list(ADAPTERS))
-        self.assertTrue(all(item["agents"] == 7 for item in results))
-        self.assertTrue(all(item["skills"] == 19 for item in results))
+        self.assertTrue(all(item["agents"] == (0 if item["adapter"] == "copilot" else 7) for item in results))
+        self.assertTrue(all(item["skills"] == 20 for item in results))
 
         for adapter in ADAPTERS:
             bundle = self.output / adapter
             manifest = json.loads((bundle / "adapter.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["adapter"], adapter)
-            self.assertEqual(len(manifest["agents"]), 7)
-            self.assertEqual(len(manifest["skills"]), 19)
+            self.assertEqual(len(manifest["agents"]), 0 if adapter == "copilot" else 7)
+            self.assertEqual(len(manifest["skills"]), 20)
             self.assertTrue((bundle / LAYOUTS[adapter]["instructions"]).is_file())
 
     def test_builder_refuses_to_delete_unmanaged_output_directory(self):
@@ -93,15 +93,20 @@ class AdapterBuildTests(unittest.TestCase):
         self.assertIn("alwaysApply: true", frontmatter)
         self.assertNotIn("<!-- BEGIN AI AGENT ECOSYSTEM MANAGED INSTRUCTIONS -->", content)
 
-    def test_copilot_subagents_inherit_repository_instructions(self):
+    def test_copilot_uses_repository_rules_and_role_dispatch_skill(self):
         build_all_adapters(ROOT, self.output)
-        agent_dir = self.output / "copilot" / ".github" / "agents"
-        for path in agent_dir.glob("*.agent.md"):
-            self.assertIn("include-custom-instructions: true", path.read_text(encoding="utf-8"))
+        bundle = self.output / "copilot" / ".github"
+        self.assertFalse((bundle / "agents").exists())
+        instructions = (bundle / "copilot-instructions.md").read_text(encoding="utf-8")
+        self.assertIn("Universal Agent Constitution", instructions)
+        self.assertIn("copilot-role-dispatch", instructions)
+        skill = bundle / "skills/copilot-role-dispatch"
+        self.assertIn("`general-purpose`", (skill / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertTrue((skill / "references/roles.md").is_file())
 
     def test_non_antigravity_profiles_have_no_antigravity_frontmatter(self):
         build_all_adapters(ROOT, self.output)
-        for adapter in ("copilot", "claude-code", "cursor"):
+        for adapter in ("claude-code", "cursor"):
             agent_dir = self.output / adapter / LAYOUTS[adapter]["agents"]
             for path in agent_dir.iterdir():
                 content = path.read_text(encoding="utf-8")
@@ -113,7 +118,7 @@ class AdapterBuildTests(unittest.TestCase):
         build_all_adapters(ROOT, self.output)
         for adapter in ADAPTERS:
             skill_dir = self.output / adapter / LAYOUTS[adapter]["skills"]
-            self.assertEqual(len(list(skill_dir.glob("*/SKILL.md"))), 19)
+            self.assertEqual(len(list(skill_dir.glob("*/SKILL.md"))), 20)
             for source in (ROOT / "modules").glob("*/skills/*/SKILL.md"):
                 target = skill_dir / source.parent.name / "SKILL.md"
                 self.assertEqual(source.read_bytes(), target.read_bytes())
@@ -125,6 +130,25 @@ class AdapterInstallerTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.project = Path(self.tmp.name) / "project"
         self.project.mkdir()
+
+    def test_copilot_update_removes_only_registered_legacy_profiles(self):
+        first = install_adapter("copilot", self.project, root=ROOT)
+        registry = self.project / first["registry"]
+        state = json.loads(registry.read_text(encoding="utf-8"))
+        managed = ".github/agents/qa-agent.agent.md"
+        profile = self.project / managed
+        profile.parent.mkdir()
+        profile.write_text("old generated agent", encoding="utf-8")
+        custom = profile.parent / "my-own-agent.agent.md"
+        custom.write_text("my own instructions", encoding="utf-8")
+        state["managed_files"].append(managed)
+        registry.write_text(json.dumps(state), encoding="utf-8")
+
+        result = install_adapter("copilot", self.project, root=ROOT)
+        self.assertEqual(result["conflicts"], [])
+        self.assertFalse(profile.exists())
+        self.assertEqual(custom.read_text(encoding="utf-8"), "my own instructions")
+        self.assertNotIn(managed, json.loads(registry.read_text(encoding="utf-8"))["managed_files"])
 
     def test_install_preserves_and_idempotently_updates_existing_instructions(self):
         instructions = self.project / "AGENTS.md"

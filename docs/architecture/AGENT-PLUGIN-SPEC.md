@@ -53,7 +53,7 @@ inheritCustomizations: true
 ---
 ```
 
-The Antigravity frontmatter must retain the exact 13-tool list from contracts/agent-tool-policy.json and commandExecutionPolicy: auto. This frontmatter is not portable to Codex, Copilot, Claude Code, or Cursor; adapters generate native profiles for those runtimes. The body must define:
+The Antigravity frontmatter must retain the exact 13-tool list from contracts/agent-tool-policy.json and commandExecutionPolicy: auto. Codex, Claude Code, and Cursor use generated native profiles. Copilot delegates using role prompts from `copilot-role-dispatch`. The body must define:
 1. Identity and mission.
 2. Responsibilities.
 3. Boundaries and escalation conditions.
@@ -89,7 +89,7 @@ The ecosystem and its canonical source modules use one Semantic Version. Runtime
 
 - Ecosystem v0.4.0: canonical contracts, shared agent instructions, skills, installers, and validators.
 - Antigravity adapter v0.3.2: remains pinned to preserve the existing plugin manifest and install workflow.
-- Codex, Copilot, Claude Code, and Cursor adapters v0.4.0: native profiles generated from the shared source.
+- Codex, Claude Code, and Cursor adapters v0.4.0 generate native profiles. Copilot uses shared skills and built-in subagents.
 - PATCH: instruction corrections.
 - MINOR: backward-compatible capabilities.
 - MAJOR: incompatible contract or behavior changes.

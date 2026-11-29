@@ -1,6 +1,6 @@
 # One Root Bundle, Multiple Native Marketplaces
 
-AI Agent Ecosystem uses one canonical generated bundle at the repository root. Copilot CLI uses native profiles under `.github/agents/` and shares root `skills/` with the other runtimes. Each profile is generated from the same module source.
+AI Agent Ecosystem uses one canonical generated bundle at the repository root. Copilot CLI shares root `skills/` and hands scoped role prompts to its built-in `general-purpose` subagent.
 
 ## Canonical repository layout
 
@@ -8,7 +8,7 @@ AI Agent Ecosystem uses one canonical generated bundle at the repository root. C
 ai-agent/
 ├── plugin.json                         # Antigravity root manifest (0.3.2)
 ├── agents/                             # 7 generated agent profiles
-├── skills/                             # 19 generated skills
+├── skills/                             # Generated skills
 ├── rules/
 │   ├── AGENTS.md                       # shared constitution
 │   └── ai-agent-constitution.mdc       # Cursor-native always-on rule
@@ -16,7 +16,6 @@ ai-agent/
 │   ├── plugin.json                     # Claude Code
 │   └── marketplace.json                # also used by Codex and Copilot CLI
 ├── .plugin/plugin.json                 # Copilot CLI manifest
-├── .github/agents/                      # native Copilot profiles
 ├── .codex-plugin/
 │   └── plugin.json                     # Codex root plugin manifest
 ├── .cursor-plugin/
@@ -41,7 +40,7 @@ The hidden metadata directories contain manifests only. All component paths are 
 
 ### Claude Code and GitHub Copilot CLI
 
-Both clients use the Claude-format marketplace entry with `"source": "./"`. Claude Code loads root `./agents/` and `./skills/`. Copilot CLI gives `.plugin/plugin.json` precedence over the root Antigravity manifest and loads `./.github/agents/` and `./skills/`. [GitHub Copilot CLI manifest discovery](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#file-locations)
+Both clients use the Claude-format marketplace entry with `"source": "./"`. Claude Code loads root `./agents/` and `./skills/`. Copilot CLI reads `.plugin/plugin.json`, which enables `./skills/`, sets `agents` to an empty list, and introduces the dispatch skill at session start. [GitHub Copilot CLI manifest discovery](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#file-locations)
 
 ### Codex core-plugins
 
@@ -94,7 +93,6 @@ The builder generates only:
 - `plugin.json`
 - `.codex-plugin/plugin.json`
 - `.plugin/plugin.json`
-- `.github/agents/`
 - `agents/`
 - `skills/`
 - `rules/AGENTS.md`

@@ -11,10 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 ADAPTERS = ("codex", "copilot", "claude-code", "cursor")
 BEGIN_MARKER = "<!-- BEGIN AI AGENT ECOSYSTEM MANAGED INSTRUCTIONS -->"
 END_MARKER = "<!-- END AI AGENT ECOSYSTEM MANAGED INSTRUCTIONS -->"
+LEGACY_COPILOT_AGENTS = ".github/agents"
+COPILOT_ROLE_SKILL = "copilot-role-dispatch"
+COPILOT_BOOTSTRAP = (
+    f"For specialist work in the AI Agent Ecosystem, load the {COPILOT_ROLE_SKILL} skill. "
+    "Give the selected role and its task contract to a native subagent using Copilot's tools and permissions."
+)
 
 LAYOUTS = {
     "codex": {"instructions": "AGENTS.md", "agents": ".codex/agents", "skills": ".agents/skills", "extension": ".toml"},
-    "copilot": {"instructions": ".github/copilot-instructions.md", "agents": ".github/agents", "skills": ".github/skills", "extension": ".agent.md"},
+    "copilot": {"instructions": ".github/copilot-instructions.md", "agents": None, "skills": ".github/skills"},
     "claude-code": {"instructions": "CLAUDE.md", "agents": ".claude/agents", "skills": ".claude/skills", "extension": ".md"},
     "cursor": {
         "instructions": ".cursor/rules/ai-agent-ecosystem.mdc",
@@ -35,10 +41,8 @@ RUNTIME_NOTES = {
     ),
     "copilot": (
         "## Runtime execution and delegation\n"
-        "- Custom-agent and subagent support varies by Copilot surface and version. Probe the current surface before relying on delegation.\n"
-        "- Copilot CLI and supported IDE agent modes may delegate; GitHub.com surfaces do not all expose subagent execution.\n"
-        "- Do not invent tool names or claim a subagent was invoked without a real invocation.\n"
-        "- Agent profiles do not grant filesystem, shell, network, MCP, or approval permissions.\n"
+        f"- {COPILOT_BOOTSTRAP}\n"
+        "- Verify native delegation on the current Copilot surface and verify the worker's evidence before reporting completion.\n"
     ),
     "claude-code": (
         "## Runtime execution and delegation\n"
@@ -183,6 +187,8 @@ def _common_instructions(root: Path, adapter: str) -> str:
         "- Preserve user changes and existing project instructions. Ask before destructive, production-impacting, "
         "or out-of-scope actions.\n"
     )
+    if adapter == "copilot":
+        content += "\n" + RUNTIME_NOTES[adapter]
     if adapter == "cursor":
         return (
             "---\n"
@@ -202,12 +208,10 @@ def _render_agent(adapter: str, name: str, description: str, body: str) -> str:
             f'description = {json.dumps(description, ensure_ascii=False)}\n'
             f'developer_instructions = {json.dumps(instructions, ensure_ascii=False)}\n'
         )
-    copilot_custom_instructions = "include-custom-instructions: true\n" if adapter == "copilot" else ""
     return (
         "---\n"
         f"name: {name}\n"
         f"description: {json.dumps(description, ensure_ascii=False)}\n"
-        f"{copilot_custom_instructions}"
         "---\n\n"
         f"{instructions}"
     )
@@ -215,6 +219,8 @@ def _render_agent(adapter: str, name: str, description: str, body: str) -> str:
 
 def write_agent_profiles(root: Path, adapter: str, destination: Path) -> list[str]:
     layout = LAYOUTS[adapter]
+    if layout["agents"] is None:
+        return []
     agent_dir = destination / layout["agents"]
     agent_dir.mkdir(parents=True, exist_ok=True)
     names = []
@@ -337,9 +343,10 @@ def _remove_managed_block(
 
 def _is_managed_relative(adapter: str, relative: str) -> bool:
     layout = LAYOUTS[adapter]
+    agent_dir = layout["agents"] or LEGACY_COPILOT_AGENTS
     return (
         relative == layout["instructions"]
-        or relative.startswith(layout["agents"].rstrip("/") + "/")
+        or relative.startswith(agent_dir + "/")
         or relative.startswith(layout["skills"].rstrip("/") + "/")
     )
 
@@ -548,6 +555,9 @@ def install_adapter(
                 if changed and not dry_run:
                     _write_text(path, updated_text)
             else:
+                if not path.is_file():
+                    conflicts.append(f"{relative}: managed path is no longer a regular file; left untouched")
+                    continue
                 if not dry_run:
                     path.unlink()
                     _cleanup_empty_parents(path, target)
